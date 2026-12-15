@@ -6,6 +6,17 @@ Benson et al., "Multi-modal learning for geospatial vegetation forecasting", CVP
 
 The goal is to forecast how green every 20 m patch of European land will be over the next 100 days, given a weather scenario, so you can see how a dry or hot spell will hit a specific field before it happens. To do this the authors build Contextformer: a vision transformer summarises small neighbourhoods in each Sentinel-2 image, and a second transformer follows those neighbourhoods through time with past and future weather fed in, predicting only how NDVI will change from the last clear image. They train it on GreenEarthNet, a new dataset of 23,816 Sentinel-2 "minicubes" (2.56 km squares) with daily weather, elevation and their own cloud mask. On unseen years (2021–2022) Contextformer reaches R² 0.62 and RMSE 0.14, the best of every model tested, and beats the seasonal-average baseline (R² 0.58) on 66.8% of squares; adding weather improved every model, though the margin over that simple baseline stays modest.
 
+## The approach, step by step
+
+1. **Cut Europe into minicubes.** Each one is 128 × 128 pixels at 20 m (2.56 km a side) and holds 30 Sentinel-2 images five days apart (10 for history, 20 as the future to predict), 150 days of daily E-OBS weather and an elevation map.
+2. **Clean the images.** Their own UNet cloud detector marks clouds, shadows and snow, and the ESA WorldCover map marks non-vegetation (water, towns, bare rock). Those pixels are left out of both training and scoring, so a passing cloud never counts as a dying field.
+3. **Read space first.** A Pyramid Vision Transformer looks at each past image and summarises every 4 × 4 pixel neighbourhood into a feature vector. Handling space and time separately, and keeping only that small neighbourhood in the time model, cut training memory by about 16×.
+4. **Then read time, with the weather.** A temporal transformer (built like Presto) follows each neighbourhood through the 10 past steps, with that day's weather embedded at every step, past and future alike.
+5. **Predict the change, not the value.** A "delta" decoder takes the last cloud-free NDVI and predicts how far each of the 20 future steps will move away from it. Vegetation mostly persists, so the change is the part worth learning.
+6. **Train.** Mean squared error on clear, vegetated pixels only, with the AdamW optimiser, on NVIDIA A40/A100 GPUs, three random seeds per model.
+7. **Test where it's hard.** The main test (OOD-t) uses the same places in unseen years, 2021–2022. Two more sets (OOD-s, OOD-st) use 800 squares far from any training location. During testing the model gets the weather that actually happened, which stands in for a perfect weather forecast.
+8. **Compare against everything.** Simple rules (climatology, persistence, previous year), local time-series models (Kalman filter, LightGBM, Prophet) and deep video models (ConvLSTM, PredRNN, SimVP, Earthformer), all scored with R², RMSE, NSE, absolute bias and the share of squares where a model beats climatology.
+
 ## The problem in one breath
 
 Weather forecasts tell you it'll be hot and dry for six weeks. They don't tell you what that does to *your* field, at the scale where a slope, a soil patch or a crop type makes the difference. This paper builds a weather-aware forecast for plants: give it a weather scenario, get back how green each 20 m pixel will be for the next 100 days.

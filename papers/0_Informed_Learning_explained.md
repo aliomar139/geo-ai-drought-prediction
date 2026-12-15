@@ -6,6 +6,17 @@ Miranda, Charfuelan, Valdenegro-Toro and Dengel, ECAI 2025. [arXiv 2510.18648](h
 
 The goal is to predict cereal yield at 10 m resolution while also showing where and when a shortage of water cut that yield. The method is a physics-guided LSTM: for each pixel it reads a Sentinel-2 time series plus ERA5 weather and outputs, at every step of the season, the crop's actual water use (ETa) and its sensitivity to water shortage (Ky). An FAO yield-response formula combines these with simulated water demand (ETx) to give the final yield, and a physics penalty keeps ETa between 0 and ETx so the water estimates stay realistic. Trained and tested on 54 Swiss cereal fields from 2017–2021, the attention version reaches R² 0.82 (RMSE 0.86 t/ha), ahead of a plain LSTM (0.80), a Transformer (0.73) and linear regression (0.70), and it produces a 10 m drought-stress map as a by-product. On a year the model has never seen, though, the best R² falls to 0.41, and our own check found a broken data file and a swapped-argument bug in the scoring code, so these numbers still need independent verification.
 
+## The approach, step by step
+
+1. **Turn harvester logs into a yield map.** The combine's GPS yield points are cleaned and interpolated onto a 10 m grid (done by Perich et al. 2023, whose data this paper reuses). Each pixel gets one number: tonnes per hectare.
+2. **Stack the inputs for each pixel.** Every Sentinel-2 image between sowing and harvest (16 to 55 dates per field), plus ERA5 rain and min/max temperature aggregated over the days between consecutive satellite dates, so weather and imagery share one timeline.
+3. **Simulate how much water the crop wanted (ETx).** The FAO-56 crop-water model (pyfao56) takes ERA5 weather, soil properties from SoilGrids and HiHydroSoil, and standard cereal crop coefficients, and returns daily ETx for each field. It's a single curve per field, with no detail inside it.
+4. **Let an LSTM read the season.** A 2-layer LSTM (128 units, optionally with temporal attention) walks through the pixel's time series and, at every step, outputs two numbers: ETa (water actually used) and Ky (sensitivity to shortage).
+5. **Push the outputs through physics.** Yield loss = sum over the season of Ky × (1 − ETa/ETx); predicted yield = highest yield in the dataset × (1 − loss). The network never outputs yield directly.
+6. **Train on yield alone.** Nobody measured ETa in these fields, so the only label is the harvest. The loss is the yield error plus a penalty that punishes ETa below 0 or above ETx and gently pulls it toward ETx. Because the yield has to come out right *through* the water formula, the network learns a believable ETa map as a side effect. That's how a coarse field-level ETx becomes a 10 m stress map.
+7. **Measure uncertainty.** Ten copies of the model are trained from different random starts; where they disagree, the prediction is less trustworthy.
+8. **Test two ways.** 10-fold cross-validation (random pixels), and leave-one-year-out (train on four years, predict the fifth), which is the harder and more honest test.
+
 ## The problem in one breath
 
 Farmers and insurers want to know how much grain a field will give and which parts of the field are suffering from a lack of water. Crop simulation models get the physics right but are coarse and hard to calibrate; plain machine learning is accurate but can't tell you *why* yield dropped. This paper forces a neural network to explain yield through water.
