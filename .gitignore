@@ -1,0 +1,37 @@
+# Local-only material (course documents, AI-assisted reading notes)
+private/
+
+# PDF whose licence does not allow redistribution (arXiv non-exclusive licence)
+papers/3_Galileo_Tseng2025_arXiv2502.09356.pdf
+
+# Data and model outputs
+data/
+out/
+outputs/
+checkpoints/
+*.nc
+*.zarr/
+*.ckpt
+*.pt
+*.pth
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+*.key
+credentials*.json
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
