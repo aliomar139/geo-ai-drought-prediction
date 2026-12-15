@@ -6,6 +6,10 @@ Miranda, Charfuelan, Valdenegro-Toro and Dengel, ECAI 2025. [arXiv 2510.18648](h
 
 The goal is to predict cereal yield at 10 m resolution while also showing where and when a shortage of water cut that yield. The method is a physics-guided LSTM: for each pixel it reads a Sentinel-2 time series plus ERA5 weather and outputs, at every step of the season, the crop's actual water use (ETa) and its sensitivity to water shortage (Ky). An FAO yield-response formula combines these with simulated water demand (ETx) to give the final yield, and a physics penalty keeps ETa between 0 and ETx so the water estimates stay realistic. Trained and tested on 54 Swiss cereal fields from 2017–2021, the attention version reaches R² 0.82 (RMSE 0.86 t/ha), ahead of a plain LSTM (0.80), a Transformer (0.73) and linear regression (0.70), and it produces a 10 m drought-stress map as a by-product. On a year the model has never seen, though, the best R² falls to 0.41, and our own check found a broken data file and a swapped-argument bug in the scoring code, so these numbers still need independent verification.
 
+## Their solution in short
+
+Don't let the network guess yield freely; make it explain yield through water. The LSTM estimates how much water the crop used and how sensitive it is to shortage, and FAO's yield-response formula turns that into yield, so a model trained only on harvest data also hands back a 10 m map of drought stress.
+
 ## The approach, step by step
 
 1. **Turn harvester logs into a yield map.** The combine's GPS yield points are cleaned and interpolated onto a 10 m grid (done by Perich et al. 2023, whose data this paper reuses). Each pixel gets one number: tonnes per hectare.

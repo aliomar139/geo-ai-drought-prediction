@@ -6,6 +6,10 @@ Benson et al., "Multi-modal learning for geospatial vegetation forecasting", CVP
 
 The goal is to forecast how green every 20 m patch of European land will be over the next 100 days, given a weather scenario, so you can see how a dry or hot spell will hit a specific field before it happens. To do this the authors build Contextformer: a vision transformer summarises small neighbourhoods in each Sentinel-2 image, and a second transformer follows those neighbourhoods through time with past and future weather fed in, predicting only how NDVI will change from the last clear image. They train it on GreenEarthNet, a new dataset of 23,816 Sentinel-2 "minicubes" (2.56 km squares) with daily weather, elevation and their own cloud mask. On unseen years (2021–2022) Contextformer reaches R² 0.62 and RMSE 0.14, the best of every model tested, and beats the seasonal-average baseline (R² 0.58) on 66.8% of squares; adding weather improved every model, though the margin over that simple baseline stays modest.
 
+## Their solution in short
+
+Treat vegetation like a video that can be predicted, and steer the prediction with weather. Contextformer looks at the last 50 days of satellite images, reads the weather for the coming 100 days, and predicts how much each patch's greenness will move away from where it is now.
+
 ## The approach, step by step
 
 1. **Cut Europe into minicubes.** Each one is 128 × 128 pixels at 20 m (2.56 km a side) and holds 30 Sentinel-2 images five days apart (10 for history, 20 as the future to predict), 150 days of daily E-OBS weather and an elevation map.
