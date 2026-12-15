@@ -2,6 +2,10 @@
 
 Miranda, Charfuelan, Valdenegro-Toro and Dengel, ECAI 2025. [arXiv 2510.18648](https://arxiv.org/abs/2510.18648) · [code](https://github.com/mmiranda-l/Yield-Loss) · PDF: `0_Informed_Learning_Drought_Stress_Miranda2025_arXiv2510.18648.pdf`
 
+## Summary
+
+The goal is to predict cereal yield at 10 m resolution while also showing where and when a shortage of water cut that yield. The method is a physics-guided LSTM: for each pixel it reads a Sentinel-2 time series plus ERA5 weather and outputs, at every step of the season, the crop's actual water use (ETa) and its sensitivity to water shortage (Ky). An FAO yield-response formula combines these with simulated water demand (ETx) to give the final yield, and a physics penalty keeps ETa between 0 and ETx so the water estimates stay realistic. Trained and tested on 54 Swiss cereal fields from 2017–2021, the attention version reaches R² 0.82 (RMSE 0.86 t/ha), ahead of a plain LSTM (0.80), a Transformer (0.73) and linear regression (0.70), and it produces a 10 m drought-stress map as a by-product. On a year the model has never seen, though, the best R² falls to 0.41, and our own check found a broken data file and a swapped-argument bug in the scoring code, so these numbers still need independent verification.
+
 ## The problem in one breath
 
 Farmers and insurers want to know how much grain a field will give and which parts of the field are suffering from a lack of water. Crop simulation models get the physics right but are coarse and hard to calibrate; plain machine learning is accurate but can't tell you *why* yield dropped. This paper forces a neural network to explain yield through water.
