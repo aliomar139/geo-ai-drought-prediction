@@ -11,13 +11,12 @@ AI + Earth observation for agricultural drought, designed to work in any farming
 
 | Path | Contents |
 |---|---|
-| [papers/](papers/) | Candidate papers (openly licensed PDFs) and [papers/README.md](papers/README.md): ranking, summaries and what each paper needs to run |
-| [papers/summaries/](papers/summaries/) | One-page reading notes per paper (Word, course template format; AI-assisted, marked as such) |
-| [papers/also_considered/](papers/also_considered/) | Papers reviewed but ranked lower |
-| [notes/](notes/) | Working notes, e.g. the reproduction check of the reference paper |
+| [papers/](papers/) | The two finalist papers: PDFs, plain-language explanations, course-template summaries, and a side-by-side comparison |
+| [presentation/prep.md](presentation/prep.md) | Selection pitch points, 5-minute talk outline, likely questions |
+| [notes/](notes/) | Reproduction check of paper 0's code |
+| [archive/](archive/) | Papers reviewed and set aside, with the earlier shortlist |
 
 ## Status
 
-- Reference paper reviewed and its code tested: see [notes/yield-loss-reproduction.md](notes/yield-loss-reproduction.md).
-- Shortlist of four papers with public code: see [papers/README.md](papers/README.md).
-- Next: select the paper for the course milestone, then reproduce its main results.
+- Finalists: paper 0 (Informed Learning for Drought Stress, ECAI 2025) and paper 1 (GreenEarthNet, CVPR 2024). Comparison: [papers/README.md](papers/README.md).
+- Next: check the ETH Swiss yield data for coordinates and dates, pick the paper, and send the selection for approval (due 15 Dec 2026).
