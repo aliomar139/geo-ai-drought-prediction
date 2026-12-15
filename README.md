@@ -12,6 +12,7 @@ AI + Earth observation for agricultural drought, designed to work in any farming
 | Path | Contents |
 |---|---|
 | [papers/](papers/) | Candidate papers (openly licensed PDFs) and [papers/README.md](papers/README.md): ranking, summaries and what each paper needs to run |
+| [papers/summaries/](papers/summaries/) | One-page reading notes per paper (Word, course template format; AI-assisted, marked as such) |
 | [papers/also_considered/](papers/also_considered/) | Papers reviewed but ranked lower |
 | [notes/](notes/) | Working notes, e.g. the reproduction check of the reference paper |
 
