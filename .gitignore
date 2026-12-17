@@ -1,8 +1,9 @@
 # Local-only material (course documents, AI-assisted reading notes)
 private/
 
-# PDF whose licence does not allow redistribution (arXiv non-exclusive licence)
-archive/papers/3_Galileo_Tseng2025_arXiv2502.09356.pdf
+# Local working material: set-aside papers and internal notes
+archive/
+notes/
 
 # Data and model outputs
 data/
