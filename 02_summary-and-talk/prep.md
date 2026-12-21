@@ -38,7 +38,7 @@ One slide per row, six slides. Put one number or one picture per slide, not para
 ## Checklist before you present
 
 - [ ] Read the PDF once end to end
-- [ ] Read [../paper/explained.md](../paper/explained.md)
+- [ ] Read [../_shared/paper/explained.md](../_shared/paper/explained.md)
 - [ ] Run `eval.py` with a pretrained model and note your numbers
 - [ ] Draft your own 6 slides
 - [ ] Rehearse aloud once with a timer (target 4:45)

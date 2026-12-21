@@ -5,7 +5,7 @@ The authors' pretrained models are run on the main test set, OOD-t (1,904 minicu
 and scored with the authors' own scoring code.
 
 - **Notebook:** [greenearthnet_oodt_reproduction.ipynb](greenearthnet_oodt_reproduction.ipynb)
-  ([open in Colab](https://colab.research.google.com/github/aliomar139/geo-ai-drought-prediction/blob/main/reproduction/greenearthnet_oodt_reproduction.ipynb))
+  ([open in Colab](https://colab.research.google.com/github/aliomar139/geo-ai-drought-prediction/blob/main/03_reproduction/greenearthnet_oodt_reproduction.ipynb))
 - **Results:** [results/](results/), one file per run in the format written by the authors' `eval.py`, plus [results/summary_oodt.csv](results/summary_oodt.csv)
 - **Run:** 21 December 2026, Google Colab, Tesla T4 (15 GB), 2 CPU cores, 12.7 GB RAM
 

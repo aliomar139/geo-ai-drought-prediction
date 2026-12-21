@@ -42,13 +42,13 @@ Update the Status column in this file when a task changes state.
 
 ## 2. Shared rules (both tracks)
 
-1. **Pipeline.** Reuse the environment and scripts of `reproduction/greenearthnet_oodt_reproduction.ipynb` (Python 3.10 venv, PyTorch 1.13.1, Lightning 1.7.7, `test.py` for inference, `score.py` calling the authors' `eval.py` functions unchanged).
-2. **Allowed changes to the authors' code:** `num_workers` in configs (32 → number of CPU cores). Any other change must be listed under "Differences from the authors' instructions" in `reproduction/README.md`.
-3. **Results in git.** For every run, commit the `metrics_en21x.csv` written by the scoring code as `reproduction/results/<model>_<variant>_seed<seed>_<split>_metrics_en21x.csv`, and add the run to `reproduction/results/summary_<split>.csv`. Existing H0 files keep their names.
+1. **Pipeline.** Reuse the environment and scripts of `03_reproduction/greenearthnet_oodt_reproduction.ipynb` (Python 3.10 venv, PyTorch 1.13.1, Lightning 1.7.7, `test.py` for inference, `score.py` calling the authors' `eval.py` functions unchanged).
+2. **Allowed changes to the authors' code:** `num_workers` in configs (32 → number of CPU cores). Any other change must be listed under "Differences from the authors' instructions" in `03_reproduction/README.md`.
+3. **Results in git.** For every run, commit the `metrics_en21x.csv` written by the scoring code as `03_reproduction/results/<model>_<variant>_seed<seed>_<split>_metrics_en21x.csv`, and add the run to `03_reproduction/results/summary_<split>.csv`. Existing H0 files keep their names.
 4. **Large outputs stay out of git.** Per-pixel score folders (`scores/<run>/<split>/scores_en21x_*.parquet`) go to the shared Google Drive folder `greenearthnet-repro/scores/`. Predictions are needed only for `contextformer6M` seed 42 on OOD-t; put them in `greenearthnet-repro/preds/`. Hadi creates the folder and shares it with Ali.
 5. **Branches.** One branch per task, named after its ID (for example `h1-video-baselines`), merged through a pull request into `main`.
 6. **Commits and files contain no AI attribution:** no `Co-Authored-By` lines naming an AI model, and no mentions of AI tools.
-7. **Record each run:** date, GPU, run time and any errors. Add them to `reproduction/README.md`.
+7. **Record each run:** date, GPU, run time and any errors. Add them to `03_reproduction/README.md`.
 
 ---
 
@@ -78,7 +78,7 @@ The scoring step must also copy the score folder to Drive (rule 4).
 ### H2: no-weather versions (Fig. 4)
 - Runs: `convlstm/noweather`, `predrnn/noweather`, `simvp/noweather`, seeds 42, 97, 27 (9 runs).
 - The paper gives Fig. 4 as a bar chart only. Expected: every metric is worse without weather, and ConvLSTM gains the most from weather.
-- Done when: 9 metric files committed, and a with/without table for all 4 models (Contextformer from H0) is in `reproduction/README.md`.
+- Done when: 9 metric files committed, and a with/without table for all 4 models (Contextformer from H0) is in `03_reproduction/README.md`.
 
 ### H3: spatial shuffle (Table 3)
 - Runs, seed 42 only (10 runs): `lstm1x1/lstm1x1`, `lstm1x1/spatialshuffle`, `nfunet/nfunet`, `nfunet/spatialshuffle`, `ncunet/ncunet`, `ncunet/spatialshuffle`, and `spatialshuffle` for `convlstm`, `predrnn`, `simvp`, `contextformer`. The "original" values for those four models come from seed 42 of H0/H1.
@@ -119,7 +119,7 @@ Climatology, previous year and the local time-series models read full cubes from
 - **Grid:** take the centre and pixel grid from the coordinates inside the OOD-t cube, not from the file name (the name is rounded to 0.01°, about 1 km). The rebuilt cube must have exactly the same 128 × 128 `lat`/`lon` as the target cube, because `previousyear.py` copies values onto the target grid.
 - **Content:** Sentinel-2 `B04`, `B8A`, `SCL` and the cloud mask, built with `earthnet-minicuber` using the settings in the authors' README, for 2017-01-01 to 2022-12-31. Rename variables to match the dataset (`s2_B04`, `s2_B8A`, `s2_SCL`, `s2_dlmask`).
 - **Test on 2 locations first:** for dates covered by both, the rebuilt NDVI must match the OOD-t cube (same grid, near-identical values). Then run all 238.
-- Done when: 238 cubes in `data/greenearthnet/iidx/`, a check script and its output committed under `reproduction/rebuild/`, and the build settings documented.
+- Done when: 238 cubes in `data/greenearthnet/iidx/`, a check script and its output committed under `03_reproduction/rebuild/`, and the build settings documented.
 
 ### A3: climatology and previous year (Table 2)
 - Scripts: `model_pixelwise/climatology.py`, `model_pixelwise/previousyear.py`, on `ood-t_chopped` with `iidx/` from A2. Climatology averages NDVI per day of year over all years except the target year.
@@ -137,7 +137,7 @@ Climatology, previous year and the local time-series models read full cubes from
 - Fig. 5: Contextformer R² per season (MAM, MJJ, JAS, SON; 2021 and 2022) and land cover, from per-pixel scores.
 - Fig. 7: (a) R² map on OOD-t and OOD-st (needs H5); (b) RMSE density per landform class (the scores carry `geom`).
 - Fig. 8: R² maps per land cover for PredRNN (needs H1, H5).
-- Done when: figure scripts in `reproduction/figures/` and the images in `reproduction/figures/out/`.
+- Done when: figure scripts in `03_reproduction/figures/` and the images in `03_reproduction/figures/out/`.
 
 ### A6: climatology on OOD-s and OOD-st (Table 5)
 - Same method as A2/A3 for the OOD-s/OOD-st locations (878 locations, 2017–2022). Run it only once A2 has passed its check.
@@ -170,4 +170,4 @@ Climatology, previous year and the local time-series models read full cubes from
 | H (all runs) | A4, A5 | Per-pixel score folders | Drive `greenearthnet-repro/scores/<run>/<split>/` |
 | H0 | A5 | `contextformer6M` seed 42 predictions on OOD-t | Drive `greenearthnet-repro/preds/` |
 | A3, A6 | A4 | Climatology score folders | Drive `greenearthnet-repro/scores/climatology/<split>/` |
-| A4 | H | Outperformance values for Tables 2, 4 | `reproduction/results/summary_oodt.csv` |
+| A4 | H | Outperformance values for Tables 2, 4 | `03_reproduction/results/summary_oodt.csv` |
