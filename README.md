@@ -10,6 +10,7 @@ Course project (AI4EO, GeoAI in Agriculture): study and reproduce a recent AI pa
 |---|---|
 | [paper/](paper/) | The paper PDF, a plain-language explanation and reading notes |
 | [presentation/prep.md](presentation/prep.md) | 5-minute talk outline, likely questions, checklist |
+| [milestone1/milestone1_paper_selection.pdf](milestone1/milestone1_paper_selection.pdf) | Milestone 1 submission: paper selection and justification |
 
 ## Plan
 
