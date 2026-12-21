@@ -1,9 +1,6 @@
-# Local-only material (course documents, AI-assisted reading notes)
-private/
-
-# Local working material: set-aside papers and internal notes
-archive/
-notes/
+# Local only: material not about the selected paper, and course documents
+_archive/
+_shared/course/
 
 # Data and model outputs
 data/

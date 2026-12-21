@@ -19,5 +19,5 @@ Forecasts vegetation greenness (NDVI) at 20 m up to 100 days ahead across Europe
 | Data | Public, no accounts: main test set (OOD-t) 6.3 GB, pretrained weights 2.45 GB |
 | Compute | One GPU for inference (a 15 GB T4 is enough); old stack: Python 3.10, PyTorch 1.13, Lightning 1.7.7 |
 | Headline result | R² 0.62 / RMSE 0.14 on unseen years 2021–22; climatology R² 0.58; beats it on 66.8% of minicubes |
-| Reproduction caveat | Climatology and previous-year baselines need full multi-year cubes that aren't public, so they can only be approximated |
+| Reproduction caveat | Climatology and previous-year baselines need full multi-year cubes that aren't public; we rebuild them, so results may differ slightly |
 | Possible extension | Summer 2022 (European drought, unseen in training) vs summer 2021, already inside OOD-t |

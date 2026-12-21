@@ -176,13 +176,13 @@ Region: **Europe only**, because the weather source (E-OBS) covers only Europe.
 
 ## 7. Reproduction: what it needs
 
-> **In one line:** everything is public; the main risks are old software, a flaky data server and a climatology baseline we can only approximate.
+> **In one line:** everything is public; the main risks are old software, a flaky data server and a climatology baseline that needs data we have to rebuild.
 
 | Need | Details |
 |---|---|
 | **Code** | [greenearthnet](https://github.com/vitusbenson/greenearthnet) + `earthnet-models-pytorch` v0.1.0 |
 | **Model weights** | `model_weights.zip`, 2.45 GB, [Zenodo 10793870](https://doi.org/10.5281/zenodo.10793870). Contextformer with 3 seeds (27, 42, 97) |
-| **Test data** | OOD-t 6.3 GB (main). Val 3.2 GB (needed for our climatology approximation). Public bucket, no account: `https://s3.bgc-jena.mpg.de:9000/earthnet/earthnet2021x/<split>/` |
+| **Test data** | OOD-t 6.3 GB (main). Val 3.2 GB. Public bucket, no account: `https://s3.bgc-jena.mpg.de:9000/earthnet/earthnet2021x/<split>/` |
 | **Software** | Python 3.10, PyTorch 1.13.1 + CUDA 11.6, PyTorch Lightning 1.7.7, torchmetrics 0.7.3 |
 | **GPU** | Inference only. 1 × T4 (15 GB) is enough at batch size 8 |
 | **Disk** | ≈ 12 GB (+25.5 GB if we add the 2018 extreme split) |
@@ -190,7 +190,7 @@ Region: **Europe only**, because the weather source (E-OBS) covers only Europe.
 | **Target numbers** | Contextformer: R² 0.62, RMSE 0.14, NSE 0.09, \|bias\| 0.09, RMSE first 25 days 0.08, beats climatology on 66.8% |
 
 **Known gotchas** (found in our pre-checks, 17 Dec 2026):
-1. The climatology baseline needs data that isn't public, so we approximate it from 2020–22. Our "beats climatology" % will differ from the paper's.
+1. The climatology baseline needs full multi-year cubes that aren't public. We rebuild them for the 238 OOD-t locations with the authors' cube builder (task A2 in [../../03_reproduction/REPRODUCTION_PLAN.md](../../03_reproduction/REPRODUCTION_PLAN.md)); our "beats climatology" % may differ slightly from the paper's.
 2. The data server sometimes returns an expired certificate, so downloads need retries.
 3. Colab's Python is too new for PyTorch 1.13 and needs a separate Python 3.10 environment.
 4. Configs use 32 data-loading workers; free cloud machines have 2–4 CPUs, so lower it.
