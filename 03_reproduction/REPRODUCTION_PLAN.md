@@ -23,7 +23,7 @@ Deadline: reproduction report due **12 January 2027**.
 | H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | To do |
 | H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | Optional |
 | A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`); outperformance comes with A3 |
-| A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **In progress**: method passes its check; 154 of 238 cubes built, the rest running on Kaggle (state and next steps: `kaggle/README.md`, "A2 state") |
+| A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **In progress**: method passes its check; 197 of 238 cubes built, the rest running on Kaggle (state and next steps: `kaggle/README.md`, "A2 state") |
 | A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Ready**: kernel `kaggle/a3_baselines/` tested; runs once A2 is complete |
 | A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | Baselines part runs inside A3; the rest blocked by H1–H4 |
 | A5 | Figures 3, 5, 7, 8 | A | 2 | Blocked by H0 outputs (see §3) |
