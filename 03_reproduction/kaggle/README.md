@@ -59,4 +59,4 @@ Kernels are named `greenearthnet-a2-rebuild-<tag>` on the Kaggle account in `~/.
 | `p11` | 19 built of 19 (other half of shard 5) | Finished, no failures |
 | `f3` | 19 built of 19 (failures of s2) | Finished, no failures |
 
-All 238 cubes exist: the logs of the 11 kernels with cubes (`s0`–`s4`, `p5`, `p11`, `f1`–`f4`) list each location exactly once. `a3_baselines` was pushed on these 11 kernels at 20:15.
+All 238 cubes exist: the logs of the 11 kernels with cubes (`s0`–`s4`, `p5`, `p11`, `f1`–`f4`) list each location exactly once. `a3_baselines` ran on these 11 kernels from 20:15 to about 22:25 and finished without errors on all 238 locations and 1,904 test cubes. Its metric files are in `../results/`; its per-pixel scores (417 MB) are in the output of the Kaggle kernel `greenearthnet-a3-baselines`, under `scores/`, and still have to be copied to the shared Drive folder.

@@ -52,15 +52,28 @@ Values are mean ± standard deviation over the seeds 42, 97 and 27.
 | Model | R² | RMSE | NSE | \|bias\| | Outperformance | RMSE, first 25 days | Status |
 |---|---|---|---|---|---|---|---|
 | Persistence, paper | 0.00 | 0.23 | -1.28 | 0.17 | 21.8% | 0.09 | |
-| Persistence, ours | 0.0000 | 0.2265 | -1.2755 | 0.1683 | with A3 | 0.0875 | Done, matches |
+| Persistence, ours | 0.0000 | 0.2265 | -1.2755 | 0.1683 | 21.0% | 0.0875 | Done |
 | Climatology, paper | 0.58 | 0.18 | -0.34 | 0.13 | | 0.16 | |
-| Climatology, ours | | | | | | | A3: waits for the A2 cubes |
+| Climatology, ours | 0.5828 | 0.1806 | -0.2511 | 0.1315 | | 0.1538 | Done; NSE differs |
 | Previous year, paper | 0.56 | 0.20 | -0.40 | 0.14 | 19.3% | 0.18 | |
-| Previous year, ours | | | | | | | A3: waits for the A2 cubes |
+| Previous year, ours | 0.5648 | 0.1995 | -0.4506 | 0.1430 | 15.2% | 0.1854 | Done; NSE and outperformance differ |
 
 Persistence (task A1) was run on 22 December 2026 on a Windows laptop (8 worker processes, 6 minutes) with the same pinned data stack as the notebook, using `local/download.py` and `local/run_persistence.py`. Persistence is deterministic, so it has no seeds.
 
 Climatology and previous year need full 2017–2022 cubes for each OOD-t location (`iidx/`), which are not public. Task A2 rebuilds them with the authors' cube builder; the scripts, the check that rebuilt cubes match the public ones, and the run log are in [kaggle/](kaggle/README.md).
+
+Climatology and previous year (task A3) were run on 22 December 2026 as a Kaggle CPU kernel (4 cores, 124 minutes for the three baselines), on all 238 locations and 1,904 test cubes. The kernel also recomputed persistence, with the same scores as on the laptop. Outperformance is measured against our climatology. All three baselines are deterministic, so in `summary_oodt.csv` they have a single value in the `mean` column.
+
+**Comparison with the paper.** R², RMSE and |bias| agree with the paper to its two decimals for all three baselines. The first-25-day RMSE of climatology (0.154 against 0.16) and previous year (0.185 against 0.18) is within 0.01. Larger gaps:
+
+| Quantity | Paper | Ours |
+|---|---|---|
+| Climatology NSE | -0.34 | -0.25 |
+| Previous year NSE | -0.40 | -0.45 |
+| Previous year outperformance | 19.3% | 15.2% |
+| Persistence outperformance | 21.8% | 21.0% |
+
+The likely source is the input: our `iidx/` cubes are rebuilt, not the authors' originals, and persistence, which does not use them, matches on every metric except outperformance, which is measured against climatology. NSE divides by the variance of each pixel's NDVI, so it can react strongly to small changes where NDVI varies little. We have not tested this explanation: it would need the authors' original cubes. Outperformance values in task A4 use the same climatology and carry the same caveat.
 
 ## How to run
 
@@ -99,6 +112,6 @@ Downloads: pretrained weights 2.3 GB (Zenodo), OOD-t test set 6.3 GB (Hugging Fa
 
 ## Not covered
 
-- **Outperformance score** (66.8% in the paper): it compares each model with the climatology baseline. The authors' `model_pixelwise/climatology.py` reads full time-series minicubes from a folder `iidx`, which is not part of the public dataset. Track A rebuilds these cubes (tasks A2, A3); the score for Contextformer follows in task A4.
+- **Outperformance score** (66.8% in the paper): it compares each model with the climatology baseline. The authors' `model_pixelwise/climatology.py` reads full time-series minicubes from a folder `iidx`, which is not part of the public dataset. Track A rebuilt these cubes and scored climatology (tasks A2, A3); the score for Contextformer follows in task A4.
 - **Other test sets** (OOD-s, OOD-st), the other models of Table 2 and the ablations of Tables 3 and 4.
 - **Training from scratch:** the paper trains for 100 epochs with batch size 32 on two A100 GPUs.

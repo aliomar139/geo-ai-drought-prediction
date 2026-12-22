@@ -22,10 +22,10 @@ Deadline: reproduction report due **12 January 2027**.
 | H4 | Contextformer ablations (Table 4) | H | 1 | To do |
 | H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | To do |
 | H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | Optional |
-| A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`); outperformance comes with A3 |
+| A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`); outperformance 21.0% (paper 21.8%), from A3 |
 | A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **Done**: all 238 cubes built on Kaggle (which kernel holds which cubes: `kaggle/README.md`, "A2 state") |
-| A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **In progress**: kernel `kaggle/a3_baselines/` running on all 238 locations |
-| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | Baselines part runs inside A3; the rest blocked by H1–H4 |
+| A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Scored** on all 238 locations: R², RMSE and bias match the paper, NSE and outperformance differ (see `README.md`). Left: copy the score folders to Drive |
+| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | Baselines part done in A3; the rest blocked by H1–H4 |
 | A5 | Figures 3, 5, 7, 8 | A | 2 | Blocked by H0 outputs (see §3) |
 | A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | To do: A2 method works; about 33 h of Kaggle CPU time (see A6) |
 | A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | Optional, deferred (needs A2 cubes + E-OBS weather) |
