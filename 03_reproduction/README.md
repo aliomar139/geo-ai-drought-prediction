@@ -47,6 +47,21 @@ Our runs of the published no-weather models show the same:
 
 Values are mean ± standard deviation over the seeds 42, 97 and 27.
 
+### Baselines, OOD-t (paper: Table 2), track A
+
+| Model | R² | RMSE | NSE | \|bias\| | Outperformance | RMSE, first 25 days | Status |
+|---|---|---|---|---|---|---|---|
+| Persistence, paper | 0.00 | 0.23 | -1.28 | 0.17 | 21.8% | 0.09 | |
+| Persistence, ours | 0.0000 | 0.2265 | -1.2755 | 0.1683 | with A3 | 0.0875 | Done, matches |
+| Climatology, paper | 0.58 | 0.18 | -0.34 | 0.13 | | 0.16 | |
+| Climatology, ours | | | | | | | A3: waits for the A2 cubes |
+| Previous year, paper | 0.56 | 0.20 | -0.40 | 0.14 | 19.3% | 0.18 | |
+| Previous year, ours | | | | | | | A3: waits for the A2 cubes |
+
+Persistence (task A1) was run on 22 December 2026 on a Windows laptop (8 worker processes, 6 minutes) with the same pinned data stack as the notebook, using `local/download.py` and `local/run_persistence.py`. Persistence is deterministic, so it has no seeds.
+
+Climatology and previous year need full 2017–2022 cubes for each OOD-t location (`iidx/`), which are not public. Task A2 rebuilds them with the authors' cube builder; the scripts, the check that rebuilt cubes match the public ones, and the run log are in [kaggle/](kaggle/README.md).
+
 ## How to run
 
 Open the notebook in Colab, choose a T4 GPU runtime and run the cells from top to bottom. Nothing is needed besides a Google account.
@@ -80,9 +95,10 @@ Downloads: pretrained weights 2.3 GB (Zenodo), OOD-t test set 6.3 GB (Hugging Fa
 - **Data loading:** `num_workers` in the model config is set from 32 to 2, because the Colab machine has 2 CPU cores. This does not affect the results.
 - **Scoring:** the functions of the authors' `eval.py` are called unchanged from a short script, with 2 worker processes and without a comparison directory. Run as a script, `eval.py` starts 20 processes and expects climatology scores to compare against.
 - **Weights download:** fetched over 8 connections with `aria2c`, because a single connection to Zenodo is slow.
+- **Baselines (track A):** persistence ran on a laptop instead of Colab; the scoring functions are the authors', unchanged. Climatology and previous year use `iidx/` cubes rebuilt with `earthnet-minicuber` (commit `2e29d21`, Sentinel-2 from Microsoft Planetary Computer, the authors' settings), not the authors' original cubes. To fit in memory they are built one calendar year at a time on the same 5-day date grid; this was checked to give identical values. See [kaggle/README.md](kaggle/README.md).
 
 ## Not covered
 
-- **Outperformance score** (66.8% in the paper): it compares each model with the climatology baseline. The authors' `model_pixelwise/climatology.py` reads full time-series minicubes from a folder `iidx`, which is not part of the public dataset.
+- **Outperformance score** (66.8% in the paper): it compares each model with the climatology baseline. The authors' `model_pixelwise/climatology.py` reads full time-series minicubes from a folder `iidx`, which is not part of the public dataset. Track A rebuilds these cubes (tasks A2, A3); the score for Contextformer follows in task A4.
 - **Other test sets** (OOD-s, OOD-st), the other models of Table 2 and the ablations of Tables 3 and 4.
 - **Training from scratch:** the paper trains for 100 epochs with batch size 32 on two A100 GPUs.

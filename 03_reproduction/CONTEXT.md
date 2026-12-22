@@ -5,6 +5,7 @@ One job: reproduce the paper's tables and figures with the authors' code, publis
 ## Inputs
 - Working: `REPRODUCTION_PLAN.md` (the tasks, owners, paper targets and done conditions; start from your task ID)
 - Working: `greenearthnet_oodt_reproduction.ipynb` (the working Colab pipeline: environment, downloads, inference, scoring)
+- Working, track A: `kaggle/README.md` (Kaggle CPU kernels for A1–A4: cube rebuild, baselines, their limits and current state) and `local/` (laptop scripts used for A1)
 - Reference: `../_shared/prechecks.md` (dataset sizes, locations, server quirks, environment)
 - Reference: `../_shared/paper/explained.md` (section 7: what reproduction needs)
 
