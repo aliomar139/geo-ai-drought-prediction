@@ -53,12 +53,12 @@ Kernels are named `greenearthnet-a2-rebuild-<tag>` on the Kaggle account in `~/.
 | `s0`, `s1`, `s3`, `s4` | 19 + 21 + 18 + 17 = 75 built | Finished. Their failures (84) are re-run in `f1` and `f2` |
 | `s2` | 40 (shard 2) | Running, old code: about half will fail with the empty-chunk bug |
 | `p5` | 20 (half of shard 5) | Running, old code: same |
-| `r1`, `r3`, `r4` | retries, old code | `r3` finished with 0 built; `r1`, `r4` will also build 0 (same bug). Ignore their output |
+| `r1`, `r3`, `r4` | retries, old code | `r3` and `r1` finished with 0 built; `r4` will also build 0 (same bug). Ignore their output |
 | `f1` | 41 (failures of s3 + s1) | Running, fixed code, pushed 09:32 |
-| `f2` | 43 (failures of s4 + s0) | Generated, not pushed: push when a slot frees |
+| `f2` | 43 (failures of s4 + s0) | Running, fixed code, pushed 10:05 |
 | `p11` | 19 (other half of shard 5) | Generated, not pushed: push when a slot frees |
 
 To finish A2:
-1. Push `f2` and `p11` as slots free (at most 5 CPU kernels at once).
+1. Push `p11` as soon as a slot frees (at most 5 CPU kernels at once).
 2. When `s2` and `p5` finish, put their failed names in a file and make a retry kernel with the fixed code (`python make_shards.py <user> retry f3 <file> 3`).
 3. When every cube exists (75 + those from f1, f2, p11, s2, p5, f3 = 238), set `kernel_sources` in `a3_baselines/kernel-metadata.json` to the finished kernels that built cubes and push `a3_baselines`. Before that, it can be pushed on the finished kernels alone for provisional `_subset<N>` numbers.
