@@ -44,7 +44,7 @@ Rebuilt cubes match the public OOD-t cubes, so the rebuilt `iidx/` cubes can sta
 
 The small differences come from the cloud mask (re-run by the minicuber) and Sentinel-2 reprocessing since the dataset was built.
 
-## A2 state (22 Dec 2026, 12:35)
+## A2 state (22 Dec 2026, 16:10)
 
 Kernels are named `greenearthnet-a2-rebuild-<tag>` on the Kaggle account in `~/.kaggle`. A3 must list every finished kernel below that holds cubes.
 
@@ -57,8 +57,8 @@ Kernels are named `greenearthnet-a2-rebuild-<tag>` on the Kaggle account in `~/.
 | `f1` | 41 (failures of s3 + s1) | Running, fixed code, pushed 09:32 |
 | `f2` | 43 (failures of s4 + s0) | Running, fixed code, pushed 10:05 |
 | `p11` | 19 (other half of shard 5) | Running, fixed code, pushed 11:42 |
-| `f3` | 19 (failures of s2) | Running, fixed code, pushed 11:50 |
+| `f3` | 19 built of 19 (failures of s2) | Finished, no failures |
 
 To finish A2:
-1. When a fixed-code kernel (`f1`–`f4`, `p11`) finishes, check its `log.tsv`; make one more retry kernel for any cube that still failed.
-2. When every cube exists (105 + those from f1, f2, f3, f4, p11 = 238), set `kernel_sources` in `a3_baselines/kernel-metadata.json` to the finished kernels that built cubes and push `a3_baselines`. Before that, it can be pushed on the finished kernels alone for provisional `_subset<N>` numbers.
+1. When a fixed-code kernel (`f1`, `f2`, `f4`, `p11`) finishes, check its `log.tsv`; make one more retry kernel for any cube that still failed.
+2. When every cube exists (124 + those from f1, f2, f4, p11 = 238), set `kernel_sources` in `a3_baselines/kernel-metadata.json` to the finished kernels that built cubes and push `a3_baselines`. Before that, it can be pushed on the finished kernels alone for provisional `_subset<N>` numbers.
