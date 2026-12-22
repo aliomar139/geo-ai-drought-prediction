@@ -44,21 +44,21 @@ Rebuilt cubes match the public OOD-t cubes, so the rebuilt `iidx/` cubes can sta
 
 The small differences come from the cloud mask (re-run by the minicuber) and Sentinel-2 reprocessing since the dataset was built.
 
-## A2 state (22 Dec 2026, 09:40)
+## A2 state (22 Dec 2026, 11:45)
 
 Kernels are named `greenearthnet-a2-rebuild-<tag>` on the Kaggle account in `~/.kaggle`. A3 must list every finished kernel below that holds cubes.
 
 | Kernel | Cubes | State |
 |---|---|---|
-| `s0`, `s1`, `s3`, `s4` | 19 + 21 + 18 + 17 = 75 built | Finished. Their failures (84) are re-run in `f1` and `f2` |
-| `s2` | 40 (shard 2) | Running, old code: about half will fail with the empty-chunk bug |
+| `s0`, `s1`, `s2`, `s3`, `s4` | 19 + 21 + 21 + 18 + 17 = 96 built | Finished. Failures of s0, s1, s3, s4 (84) re-run in `f1`, `f2`; failures of s2 (19) listed in `f3` |
 | `p5` | 20 (half of shard 5) | Running, old code: same |
 | `r1`, `r3`, `r4` | retries, old code | `r3` and `r1` finished with 0 built; `r4` will also build 0 (same bug). Ignore their output |
 | `f1` | 41 (failures of s3 + s1) | Running, fixed code, pushed 09:32 |
 | `f2` | 43 (failures of s4 + s0) | Running, fixed code, pushed 10:05 |
-| `p11` | 19 (other half of shard 5) | Generated, not pushed: push when a slot frees |
+| `p11` | 19 (other half of shard 5) | Running, fixed code, pushed 11:42 |
+| `f3` | 19 (failures of s2) | Generated, not pushed: push when a slot frees |
 
 To finish A2:
-1. Push `p11` as soon as a slot frees (at most 5 CPU kernels at once).
-2. When `s2` and `p5` finish, put their failed names in a file and make a retry kernel with the fixed code (`python make_shards.py <user> retry f3 <file> 3`).
-3. When every cube exists (75 + those from f1, f2, p11, s2, p5, f3 = 238), set `kernel_sources` in `a3_baselines/kernel-metadata.json` to the finished kernels that built cubes and push `a3_baselines`. Before that, it can be pushed on the finished kernels alone for provisional `_subset<N>` numbers.
+1. Push `f3` as soon as a slot frees (at most 5 CPU kernels at once).
+2. When `p5` finishes, put its failed names in a file and make a retry kernel with the fixed code (`python make_shards.py <user> retry f4 <file> 3`).
+3. When every cube exists (96 + those from f1, f2, f3, f4, p5, p11 = 238), set `kernel_sources` in `a3_baselines/kernel-metadata.json` to the finished kernels that built cubes and push `a3_baselines`. Before that, it can be pushed on the finished kernels alone for provisional `_subset<N>` numbers.
