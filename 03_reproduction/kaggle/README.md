@@ -10,6 +10,7 @@ Each kernel builds its own Python 3.10 environment, runs the authors' code from 
 | `rebuild_lib.py` | A2 | Builds one multi-year cube on the exact grid of an OOD-t cube (`earthnet-minicuber`, Sentinel-2 + cloud mask) | |
 | `a2_rebuild_shard.py` + `make_shards.py` | A2 | Template for one shard of the 238 OOD-t locations; `make_shards.py` writes one kernel folder per shard (`a2_rebuild_s<i>/`) or per retry list (`a2_rebuild_<tag>/`); generated folders are not in git | `iidx/<cube name>.nc`, `log.tsv`, `logs/<cube>.err` |
 | `a3_baselines/` | A3, A4 | Climatology and previous year on OOD-t from the rebuilt cubes, then outperformance of persistence and previous year against climatology. Scores only the locations with a cube if some are missing (files named `_subset<N>`) | `scores/`, `results/` |
+| `a2_a3_backup/` | A2, A3 | Copies all 238 cubes and the A3 scores into one kernel output and checks every copy by checksum; `manifest.tsv` lists each file with its source kernel, size and SHA-256 | `iidx/`, `a3/`, `manifest.tsv` |
 
 ## How to run
 
@@ -60,3 +61,5 @@ Kernels are named `greenearthnet-a2-rebuild-<tag>` on the Kaggle account in `~/.
 | `f3` | 19 built of 19 (failures of s2) | Finished, no failures |
 
 All 238 cubes exist: the logs of the 11 kernels with cubes (`s0`–`s4`, `p5`, `p11`, `f1`–`f4`) list each location exactly once. `a3_baselines` ran on these 11 kernels from 20:15 to about 22:25 and finished without errors on all 238 locations and 1,904 test cubes. Its metric files are in `../results/`; its per-pixel scores (417 MB) are in the output of the Kaggle kernel `greenearthnet-a3-baselines`, under `scores/`, and still have to be copied to the shared Drive folder.
+
+**Backup (22 Dec 2026, 23:33):** the kernel `greenearthnet-a2-a3-backup` holds a second copy of all 238 cubes and the A3 scores (268 files, 8.84 GB, all checksums match). It is on the same Kaggle account, so a copy outside Kaggle is still needed. Do not re-push or delete it.
