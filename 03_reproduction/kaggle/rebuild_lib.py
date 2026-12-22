@@ -50,6 +50,10 @@ def build(target, start, end, chunk="year"):
     if chunk == "year":
         bounds = [(max(pd.Timestamp(start), pd.Timestamp(f"{y}-01-01")), min(pd.Timestamp(end), pd.Timestamp(f"{y}-12-31")))
                   for y in range(pd.Timestamp(start).year, pd.Timestamp(end).year + 1)]
+        # The 5-day phase can put the start a few days before 1 January (e.g. 2016-12-30). A chunk that
+        # short may hold no Sentinel-2 date and load empty, so fold it into the next year's chunk.
+        if len(bounds) > 1 and (bounds[0][1] - bounds[0][0]).days < 31:
+            bounds = [(bounds[0][0], bounds[1][1])] + bounds[2:]
         intervals = [f"{a:%Y-%m-%d}/{b:%Y-%m-%d}" for a, b in bounds]
     else:
         intervals = [full]

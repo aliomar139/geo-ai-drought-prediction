@@ -27,7 +27,7 @@ Each kernel builds its own Python 3.10 environment, runs the authors' code from 
 - The API rate-limits quickly. Listing the output of a kernel that saved thousands of files used up the limit, which is why data now stays in scratch space. Poll status every 5 minutes, not every minute.
 - One full 2017–2022 cube takes about **14 min** on one process and is about **37 MB**.
 - Four full builds at once in one kernel (31 GB RAM) crashed the whole batch (a worker was killed, most likely out of memory). The shard script therefore builds one calendar year at a time, runs each cube in its own process (a crash loses only that cube), and runs 3 cubes at a time. The year-by-year build was checked against a single build across a year boundary: identical NDVI, unbroken 5-day date sequence.
-- **Planetary Computer throttling.** In the first full run, 22 of shard 3's 40 cubes failed within seconds: every monthly query returned nothing, so the minicuber produced a cube without a `time` axis (`AttributeError: 'Dataset' object has no attribute 'time'`). The same cube built fine on the laptop, and Sentinel-2 scenes exist for every year, so the cause is throttling under 15 parallel builds. `rebuild_lib.build` now retries an empty load up to 6 times with a 1–3 min wait, and each cube's full error output is saved in `logs/<cube>.err`. Builds that succeed take about 34 min each with 3 at a time (15–76 min; peak memory 3–10 GB).
+- **Empty first chunk (bug, fixed 22 Dec 09:30).** In the first full run about half the cubes failed within seconds with `AttributeError: 'Dataset' object has no attribute 'time'`. Cause: the start date is placed on the target's 5-day date phase, which for some cubes is 30 or 31 December 2016; the year-by-year build then made a first chunk of only 1–2 days with no Sentinel-2 date, which loads as an empty cube. (It was first taken for Planetary Computer throttling, and a retry was added; the retry log showed the real cause.) `rebuild_lib.build` now folds a first chunk shorter than 31 days into the next year. Each cube's full error output is saved in `logs/<cube>.err`. Builds that succeed take about 34 min each with 3 at a time (15–76 min; peak memory 3–10 GB).
 - A laptop on a home connection (about 0.2–0.8 MB/s from the Planetary Computer) needs about 50 min per cube, too slow for rebuilding; Kaggle is much faster.
 
 ## A2 check (22 Dec 2026)
@@ -43,3 +43,22 @@ Rebuilt cubes match the public OOD-t cubes, so the rebuilt `iidx/` cubes can sta
 | Observation dates in one 150-day window | 30 target, 31 rebuilt | 30 target, 31 rebuilt |
 
 The small differences come from the cloud mask (re-run by the minicuber) and Sentinel-2 reprocessing since the dataset was built.
+
+## A2 state (22 Dec 2026, 09:40)
+
+Kernels are named `greenearthnet-a2-rebuild-<tag>` on the Kaggle account in `~/.kaggle`. A3 must list every finished kernel below that holds cubes.
+
+| Kernel | Cubes | State |
+|---|---|---|
+| `s0`, `s1`, `s3`, `s4` | 19 + 21 + 18 + 17 = 75 built | Finished. Their failures (84) are re-run in `f1` and `f2` |
+| `s2` | 40 (shard 2) | Running, old code: about half will fail with the empty-chunk bug |
+| `p5` | 20 (half of shard 5) | Running, old code: same |
+| `r1`, `r3`, `r4` | retries, old code | `r3` finished with 0 built; `r1`, `r4` will also build 0 (same bug). Ignore their output |
+| `f1` | 41 (failures of s3 + s1) | Running, fixed code, pushed 09:32 |
+| `f2` | 43 (failures of s4 + s0) | Generated, not pushed: push when a slot frees |
+| `p11` | 19 (other half of shard 5) | Generated, not pushed: push when a slot frees |
+
+To finish A2:
+1. Push `f2` and `p11` as slots free (at most 5 CPU kernels at once).
+2. When `s2` and `p5` finish, put their failed names in a file and make a retry kernel with the fixed code (`python make_shards.py <user> retry f3 <file> 3`).
+3. When every cube exists (75 + those from f1, f2, p11, s2, p5, f3 = 238), set `kernel_sources` in `a3_baselines/kernel-metadata.json` to the finished kernels that built cubes and push `a3_baselines`. Before that, it can be pushed on the finished kernels alone for provisional `_subset<N>` numbers.

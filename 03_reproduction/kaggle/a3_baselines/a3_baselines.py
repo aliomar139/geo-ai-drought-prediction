@@ -30,7 +30,7 @@ import earthnet as entk
 entk.download(dataset='greenearthnet', split='ood-t_chopped', save_directory='{D}/data')
 " && find {D}/data/greenearthnet/ood-t_chopped -name '*.nc' | wc -l""")
 test_dir = f"{D}/data/greenearthnet/ood-t_chopped"
-sh(f"mkdir -p {W}/iidx && for f in /kaggle/input/*/iidx/*.nc; do ln -sf $f {W}/iidx/; done; ls {W}/iidx | wc -l")
+sh(f"mkdir -p {W}/iidx && find -L /kaggle/input -path '*/iidx/*.nc' -exec ln -sf {{}} {W}/iidx/ \\; ; ls {W}/iidx | wc -l")
 
 # Subset mode: if some of the 238 locations have no rebuilt cube yet, score every model on only the
 # locations that have one (all 8 seasons each), so climatology, previous year and persistence stay comparable.

@@ -66,9 +66,9 @@ open(f"{W}/run_shard.py", "w").write(textwrap.dedent(f'''
         last = ""
         for attempt in range(2):
             try:
-                r = subprocess.run(["{ENV}", "{W}/run_one.py", name], capture_output=True, text=True, timeout=5400)
+                r = subprocess.run(["{ENV}", "{W}/run_one.py", name], capture_output=True, text=True, timeout=10800)
             except subprocess.TimeoutExpired:
-                last = "timeout after 90 min"
+                last = "timeout after 3 h"
                 continue
             last = (r.stdout.strip().splitlines() or [""])[-1] if r.returncode == 0 else f"exit {{r.returncode}}: " + " | ".join(r.stderr.strip().splitlines()[-3:])
             with open(f"{W}/logs/{{name}}.err", "a") as e:
