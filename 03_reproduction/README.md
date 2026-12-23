@@ -82,9 +82,10 @@ Climatology and previous year (task A3) were scored twice on all 238 locations a
 
 ## Other published models (track H)
 
-Tasks H1 to H5 of [REPRODUCTION_PLAN.md](REPRODUCTION_PLAN.md): every other checkpoint in the authors' `model_weights.zip`, run on OOD-t and scored with the same code as above, and Contextformer-6M on OOD-s and OOD-st.
+Tasks H1 to H6 of [REPRODUCTION_PLAN.md](REPRODUCTION_PLAN.md): every other checkpoint in the authors' `model_weights.zip`, run on OOD-t and scored with the same code as above, Contextformer-6M on OOD-s and OOD-st, and ConvLSTM, PredRNN and SimVP on OOD-s and OOD-st.
 
 - **Run:** 23 December 2026, RunPod pod with an NVIDIA RTX 3090 (24 GB), 27 CPU cores and Ubuntu 24.04, using the scripts in [runpod/](runpod/). The 43 runs took 1 h 25 min: inference 115 s per run (median, range 85 to 222 s) and scoring 82 s (median), with the scoring of one run overlapping the inference of the next. The six Table 5 runs followed (09:00 to 09:40 UTC including downloads). Every run is listed with its times in [runpod/runs.log](runpod/runs.log).
+- **Second pod (tasks H6 and X1, and the shuffle test):** 23 December 2026, 10:50 to 20:35 UTC, RunPod pod with an NVIDIA RTX 3070 (8 GB) and 18 CPU cores. Every run is listed with its times in [runpod/runs_pod2.log](runpod/runs_pod2.log).
 - **Contextformer reruns:** the six Contextformer runs of the notebook (with and without weather) were run again on the pod to keep their per-pixel scores. Their metrics agree with the notebook runs to within 0.0001 on R², RMSE, NSE, \|bias\| and RMSE over the first 25 days, so the result files above are not duplicated.
 - **Per-pixel scores:** the score folders of the 21 runs in Tables 2 and 4 are in the shared Drive folder `greenearthnet-repro/scores/<model>_<variant>_seed<seed>/ood-t_chopped/` for task A4. The Contextformer-6M seed 42 predictions for the three OOD-t locations nearest to Oradea (Fig. 3) are in `greenearthnet-repro/preds/` for task A5, and the OOD-st score folder of Contextformer-6M seed 42 (Fig. 7) is under `greenearthnet-repro/scores/contextformer_contextformer6M_seed42/ood-st_chopped/`. The other score folders were not kept: the shared Drive has no room for them, and any run can be repeated with the scripts in [runpod/](runpod/) in about 3 minutes. A second pod session added the OOD-st score folder of PredRNN seed 42 (Fig. 8: R² 0.573, RMSE 0.150) and the OOD-t score folder of the retrained Earthformer (task X1 below), in the same place.
 
@@ -163,12 +164,30 @@ The Earthformer of the paper's "this study" block is not in `model_weights.zip`.
 |---|---|---|---|---|---|---|---|---|---|---|
 | OOD-t (Table 2) | 0.52 | 0.516 | 0.16 | 0.157 | -0.13 | -0.125 | 0.10 | 0.103 | 0.09 | 0.094 |
 | OOD-st (Table 6) | 0.47 | 0.470 | 0.16 | 0.165 | n.a. | -0.242 | n.a. | 0.109 | n.a. | 0.100 |
+| OOD-s (Table 6) | 0.47 | 0.470 | 0.15 | 0.152 | n.a. | 0.030 | n.a. | 0.086 | n.a. | 0.092 |
 
 - **One model:** the paper reports a single Earthformer, without seeds; the result files are named `earthformer_retrained_seed0_*`.
-- **Run:** 23 December 2026, RunPod pod with an NVIDIA RTX 3070 (8 GB), test batch size 1. Inference took 8 minutes on OOD-t and 31 minutes on OOD-st.
+- **Run:** 23 December 2026, RunPod pod with an NVIDIA RTX 3070 (8 GB), test batch size 1. Inference took 8 minutes on OOD-t, 31 minutes on OOD-st and 47 minutes on OOD-s.
 - **Environment:** a separate Python 3.10 environment, set up by [runpod/ef_setup.sh](runpod/ef_setup.sh), with torch 1.13.1, pytorch-lightning 1.7.7, torchmetrics 0.7.3, omegaconf 2.3.0 and einops 0.6.1. It also needs setuptools: torchmetrics 0.7.3 imports `pkg_resources`, which new virtual environments no longer include.
 - **Score folder:** the OOD-t score folder is in the shared Drive folder `greenearthnet-repro/scores/earthformer_retrained_seed0/ood-t_chopped/`, for its outperformance in Table 2 and Fig. 9 (task A4).
-- **Not run:** OOD-s (Table 6), and the three EarthNet2021 models of Table 2 (ConvLSTM, SG-ConvLSTM, Earthformer), which use other repositories and weights.
+- **Not run:** the three EarthNet2021 models of Table 2 (ConvLSTM, SG-ConvLSTM, Earthformer). They are models from other teams for the earlier EarthNet2021 challenge, each with its own repository, weights and data format.
+
+### Other models on unseen places (paper: supplement Table 6), task H6
+
+| Model | Paper OOD-s R² | Ours | Paper OOD-s RMSE | Ours | Paper OOD-st R² | Ours | Paper OOD-st RMSE | Ours |
+|---|---|---|---|---|---|---|---|---|
+| Climatology (task A6) | 0.50 | 0.494 | 0.15 | 0.151 | 0.56 | 0.561 | 0.19 | 0.189 |
+| ConvLSTM | 0.47 | 0.503 ± 0.005 | 0.17 | 0.161 ± 0.001 | 0.52 | 0.546 ± 0.009 | 0.16 | 0.159 ± 0.002 |
+| Earthformer (retrained, task X1) | 0.47 | 0.470 | 0.15 | 0.152 | 0.47 | 0.470 | 0.16 | 0.165 |
+| PredRNN | 0.54 | 0.539 ± 0.009 | 0.15 | 0.149 ± 0.005 | 0.58 | 0.583 ± 0.010 | 0.15 | 0.147 ± 0.003 |
+| SimVP | 0.50 | 0.502 ± 0.009 | 0.15 | 0.151 ± 0.002 | 0.54 | 0.544 ± 0.001 | 0.15 | 0.153 ± 0.002 |
+| Contextformer-6M (task H5) | 0.54 | 0.542 ± 0.002 | 0.15 | 0.152 ± 0.002 | 0.58 | 0.581 ± 0.003 | 0.14 | 0.144 ± 0.001 |
+
+Mean ± standard deviation over the seeds 42, 97 and 27; climatology and Earthformer are single runs.
+
+- **Match:** every value agrees with the paper to its two decimals except ConvLSTM, which scores better than the paper on both splits (see the gaps below) and so comes level with SimVP instead of behind it. As in the paper, Contextformer and PredRNN are first, Earthformer is last, and on OOD-st climatology has a higher R² than every model except those two.
+- **Run:** second pod (see above), with [runpod/h6.sh](runpod/h6.sh) and the run list [runpod/runs_h6.txt](runpod/runs_h6.txt). On OOD-st, inference took 11 to 15 minutes per run and scoring 8 to 10 minutes, overlapped with the next run. On OOD-s the predictions of two runs do not fit next to the data on the 60 GB disk, so the runs went one at a time: inference 12 to 19 minutes and scoring 6 to 9 minutes per run.
+- **Score folders:** only the OOD-st folder of PredRNN seed 42 is kept (in the shared Drive folder, for Fig. 8). Per-season and per-land-cover values of every run are in [results/summary_oods.csv](results/summary_oods.csv) and [results/summary_oodst.csv](results/summary_oodst.csv).
 
 
 ### Outperformance of climatology, OOD-t (paper: Tables 2 and 4, Fig. 9), task A4
@@ -268,8 +287,17 @@ Most values agree with the paper to its two decimals. Where they do not:
 | 4 | With cloud mask token, RMSE | 0.16 | 0.15 | R² matches. |
 | 4 | With last-pixel V̂0, RMSE | 0.15 | 0.14 | R² matches. |
 | 2 | PredRNN R² / SimVP \|bias\| | 0.62 / 0.09 | 0.616 / 0.095 | Gaps of 0.004 and 0.005, at the edge of the paper's rounding. |
+| 6 | ConvLSTM, OOD-s, R² / RMSE | 0.47 / 0.17 | 0.503 / 0.161 | Ours is better on both. Unexplained: the same three checkpoints match Table 2 on OOD-t (R² 0.579 against 0.58), and the other models match Table 6 with the same scripts. |
+| 6 | ConvLSTM, OOD-st, R² | 0.52 | 0.546 | As above; RMSE matches (0.159 against 0.16). |
 
-**How the shuffle works.** In `earthnet-models-pytorch` the shuffled models permute pixels across the whole batch (`torch.randperm(B*H*W)`), so each pixel's neighbours come from all minicubes in the batch, not only its own. The permutation is drawn anew for every batch and `test.py` sets no random seed. A shuffled model's scores therefore depend on the test batch size and change slightly from run to run. We used the published test batch size (8). The published shuffle configs train with other batch sizes (24 for the next-frame UNet, 16 for Contextformer, 32 for ConvLSTM, SimVP and the 1x1 LSTM, 64 for the next-cuboid UNet, and 2 for PredRNN), so the mix of pixels seen at test time differs from training. This may contribute to the gaps above; we have not tested it.
+**How the shuffle works.** In `earthnet-models-pytorch` the shuffled models permute pixels across the whole batch (`torch.randperm(B*H*W)`), so each pixel's neighbours come from all minicubes in the batch, not only its own. The permutation is drawn anew for every batch and `test.py` sets no random seed. A shuffled model's scores therefore depend on the test batch size and change slightly from run to run. We used the published test batch size (8). The published shuffle configs train with other batch sizes (24 for the next-frame UNet, 16 for Contextformer, 32 for ConvLSTM, SimVP and the 1x1 LSTM, 64 for the next-cuboid UNet, and 2 for PredRNN), so the mix of pixels seen at test time differs from training. To test whether this explains the gaps, we ran three shuffled models again on the second pod with [runpod/shuffle_probe.sh](runpod/shuffle_probe.sh):
+
+| Shuffled model | First run (batch 8) | Rerun (batch 8) | Training batch size | Paper |
+|---|---|---|---|---|
+| Next-frame UNet | 0.424 | 0.420 | 0.406 (batch 24) | 0.48 |
+| Contextformer | 0.508 | 0.507 | not run | 0.55 |
+
+A new random draw changes R² by less than 0.005, so it explains neither gap, and the training batch size makes the next-frame UNet worse, not better. Contextformer was not run at its training batch size (16).
 
 **The shuffled PredRNN and SimVP are larger models.** Their published shuffle configs also change the architecture: PredRNN uses 4 layers with 5 × 5 filters (2 layers with 3 × 3 in `predrnn1M`) and SimVP 128 hidden channels with depth 4 (64 and 2 in `simvp6M`). Their shuffled R² still matches the paper.
 
@@ -296,6 +324,8 @@ bash run_queue.sh /workspace/geo/runs_oodt.txt ood-t_chopped   # the 43 runs of 
 bash fix_simvp_shuffle.sh                                  # SimVP spatial shuffle (see below)
 bash h5.sh                                                 # Table 5: OOD-st and OOD-s
 bash ef_setup.sh && bash ef_run.sh ood-t_chopped           # retrained Earthformer (task X1), any split
+bash h6.sh                                                 # supplement Table 6: ConvLSTM, PredRNN, SimVP on OOD-st and OOD-s
+bash shuffle_probe.sh                                      # batch-size test of the spatial shuffle (needs OOD-t)
 ```
 
 Results go to `out/scores/<model>_<variant>_seed<seed>/<split>/`, with one line per run in `out/runs.log`. Runs whose scores exist are skipped, so the queue can be restarted.
@@ -327,5 +357,6 @@ Results go to `out/scores/<model>_<variant>_seed<seed>/<split>/`, with one line 
 
 ## Not covered
 
-- **Other models on OOD-s and OOD-st** (supplement Table 6, task H6, optional), the three EarthNet2021 models of Table 2 (task X1; the retrained Earthformer is covered above), and the weather-conditioning study of Fig. 6 (task X2).
+- **The three EarthNet2021 models of Table 2** (task X1: ConvLSTM, SG-ConvLSTM and Earthformer from the earlier EarthNet2021 challenge, each from another team's repository with its own weights and data format; the retrained Earthformer is covered above).
+- **The weather-conditioning study of Fig. 6** (task X2): it needs training 16 models.
 - **Training from scratch:** the paper trains for 100 epochs with batch size 32 on two A100 GPUs.

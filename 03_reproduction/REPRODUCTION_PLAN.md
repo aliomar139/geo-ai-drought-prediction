@@ -21,7 +21,7 @@ Deadline: reproduction report due **12 January 2027**.
 | H3 | Spatial-shuffle study (Table 3) | H | 1 | **Done** (branch `h1-h5-published-models`) |
 | H4 | Contextformer ablations (Table 4) | H | 1 | **Done**, outperformance in A4 (branch `h1-h5-published-models`) |
 | H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | **Done** (branch `h1-h5-published-models`) |
-| H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | **Running** on a second pod (OOD-st, then OOD-s); PredRNN seed 42 on OOD-st done for Fig. 8 |
+| H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | **Done**: matches Table 6 except ConvLSTM, which scores about 0.03 R² higher than the paper on both splits (see `README.md`) |
 | A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`) |
 | A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **Done** twice: on Kaggle (cubes backed up on Drive), then on Modal with settings that match the published cubes better (`modal/README.md`). The second set is the one scored |
 | A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Done** on all 238 locations with the second set of cubes: both baselines match the paper (see `README.md`) |
@@ -31,7 +31,7 @@ Deadline: reproduction report due **12 January 2027**.
 | A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | **Done** on a sample of 13,511 forecasts from all locations: LightGBM and Prophet match except Prophet's outperformance, Kalman R² is 0.05 lower (see `README.md`) |
 | A8 | Cloud mask on CloudSEN12 (Table 1) | A | 3 | **Done** with the published weights, no training: 5 of 6 rows (see `README.md`) |
 | A9 | Carbon uptake (GPP) downstream task (Fig. 10), approximate | A | 3 | Optional |
-| X1 | EarthNet2021 models and retrained Earthformer (Table 2, 4 rows) | H (Earthformer) | 3 | **Retrained Earthformer done** on OOD-t and OOD-st, matches Tables 2 and 6 (see `README.md`); the three EarthNet2021 rows are not run |
+| X1 | EarthNet2021 models and retrained Earthformer (Table 2, 4 rows) | H (Earthformer) | 3 | **Retrained Earthformer done** on OOD-t, OOD-st and OOD-s, matches Tables 2 and 6 (see `README.md`); the three EarthNet2021 rows are left out: each is another team's code base with its own weights and data format |
 | X2 | Weather-conditioning study, needs training (Fig. 6) | Unassigned | 3 | Optional |
 
 Phases: **0** done, **1** start now, **2** after phase 1, **3** only if time allows. Proposed targets: phase 1 by 2 January, phase 2 by 8 January, report writing 9 to 12 January.
@@ -100,6 +100,7 @@ The scoring step must also copy the score folder to Drive (rule 4).
 
 ### H6 (optional): other models on unseen places (supplement Table 6)
 - ConvLSTM, PredRNN, SimVP (`*1M`/`simvp6M`, 3 seeds) on OOD-s and OOD-st. Do this only after H1 to H5 are done.
+- Done (see `README.md`, task H6).
 
 ---
 

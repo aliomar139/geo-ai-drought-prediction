@@ -1,0 +1,10 @@
+# Supplement Table 6: video-prediction baselines on the unseen-region test sets
+convlstm convlstm1M 42
+convlstm convlstm1M 97
+convlstm convlstm1M 27
+predrnn predrnn1M 42
+predrnn predrnn1M 97
+predrnn predrnn1M 27
+simvp simvp6M 42
+simvp simvp6M 97
+simvp simvp6M 27
