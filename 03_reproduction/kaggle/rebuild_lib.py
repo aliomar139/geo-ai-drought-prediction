@@ -94,3 +94,20 @@ def save(mc, path):
         else:
             enc[v] = {"dtype": "int16", "scale_factor": 1e-4, "_FillValue": -32768, "zlib": True, "complevel": 4}
     mc.to_netcdf(path, encoding=enc)
+
+def last_per_date(stack):
+    """The images that the minicuber's own `groupby("time.date").last(skipna=False)` keeps: the last one of each date."""
+    dates = pd.Index(stack.time.dt.strftime("%Y-%m-%d").values)
+    return stack.isel(time=np.flatnonzero(~dates.duplicated(keep="last")))
+
+def skip_unused_tiles():
+    """Speed-up for A6. Where Sentinel-2 tiles overlap, the minicuber downloads and cloud-masks every image of a date
+    and then keeps only the last. This drops the others before the download. correct_processing_baseline is the last
+    lazy step before the download, so it is the place to do it."""
+    from earthnet_minicuber.provider.s2 import sentinel2
+    original = sentinel2.correct_processing_baseline
+    if not getattr(original, "skips_unused", False):
+        def patched(stack, items):
+            return original(last_per_date(stack), items)
+        patched.skips_unused = True
+        sentinel2.correct_processing_baseline = patched
