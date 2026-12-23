@@ -30,9 +30,9 @@ Deadline: reproduction report due **12 January 2027**.
 | A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | **Done** on all 878 locations, run on Modal: within 0.01 of the paper (see `README.md`) |
 | A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | **Done** on a sample of 13,511 forecasts from all locations: LightGBM and Prophet match except Prophet's outperformance, Kalman R² is 0.05 lower (see `README.md`) |
 | A8 | Cloud mask on CloudSEN12 (Table 1) | A | 3 | **Done** with the published weights, no training: 5 of 6 rows (see `README.md`) |
-| A9 | Carbon uptake (GPP) downstream task (Fig. 10), approximate | A | 3 | Optional |
-| X1 | EarthNet2021 models and retrained Earthformer (Table 2, 4 rows) | H (Earthformer) | 3 | **Retrained Earthformer done** on OOD-t, OOD-st and OOD-s, matches Tables 2 and 6 (see `README.md`); the three EarthNet2021 rows are left out: each is another team's code base with its own weights and data format |
-| X2 | Weather-conditioning study, needs training (Fig. 6) | Unassigned | 3 | Optional |
+| A9 | Carbon uptake (GPP) downstream task (Fig. 10), approximate | A | 3 | **Done as an approximation:** GPP from observed NDVI matches (R² 0.50, paper 0.53); GPP from the forecast does not (-2.04, paper 0.21), see `README.md` |
+| X1 | EarthNet2021 models and retrained Earthformer (Table 2, 4 rows) | H (retrained Earthformer), A (the other three) | 3 | **Done**, all four rows match Table 2; the retrained Earthformer also matches Table 6 (see `README.md`) |
+| X2 | Weather-conditioning study, needs training (Fig. 6) | None | none | **Not done: too expensive.** 16 of the 18 models have no published weights and would have to be trained, for a rough estimate of $400 to $1,000 of GPU rental (section 5) |
 
 Phases: **0** done, **1** start now, **2** after phase 1, **3** only if time allows. Proposed targets: phase 1 by 2 January, phase 2 by 8 January, report writing 9 to 12 January.
 
@@ -160,13 +160,14 @@ Climatology, previous year and the local time-series models read full cubes from
 
 ### A9 (optional): carbon uptake (Fig. 10)
 - No code is published. Needs eddy-covariance GPP from the Grillenburg flux site and a GPP–NDVI relation rebuilt from the supplement text. Report it as an approximation.
+- **How it is done:** ICOS tower data (downloaded by hand after accepting the licence), a cube of the site built on Modal (`modal/a9_carbon.py`), and the fit and figure in `figures/fig10_carbon.py`.
 
 ---
 
 ## 5. Unassigned optional work
 
-- **X1:** EarthNet2021 ConvLSTM, SG-ConvLSTM and Earthformer use their own repositories and weights (`dcodrut/weather2land`, `rudolfwilliam/satellite_image_forecasting`, `amazon-science/earth-forecasting-transformer`). The retrained Earthformer is on branch `earthnet2021x` of `gaozhihan/earth-forecasting-transformer`: done (see `README.md`, task X1).
-- **X2:** Fig. 6 compares CAT, FiLM and cross-attention at early, latent and all fusion points for PredRNN and SimVP (18 combinations). `earthnet-models-pytorch` supports these through `weather_conditioning` and `weather_conditioning_loc`. The two published configs are 2 of the 18; the other 16 need training on the 80 GB training set. Time one epoch first before committing to it.
+- **X1:** EarthNet2021 ConvLSTM, SG-ConvLSTM and Earthformer use their own repositories and weights (`dcodrut/weather2land`, `rudolfwilliam/satellite_image_forecasting`, `amazon-science/earth-forecasting-transformer`). The retrained Earthformer is on branch `earthnet2021x` of `gaozhihan/earth-forecasting-transformer`: done (see `README.md`, task X1). The other three run on Modal (`modal/x1_convlstm_en21.py`, `modal/x1_earthformer_en21.py`); the original Earthformer weights come from the Internet Archive, because the official link is closed.
+- **X2:** Fig. 6 compares CAT, FiLM and cross-attention at early, latent and all fusion points for PredRNN and SimVP (18 combinations). `earthnet-models-pytorch` supports these through `weather_conditioning` and `weather_conditioning_loc`. The two published configs are 2 of the 18; the other 16 need training on the 80 GB training set. **Decision, 23 December 2026: not done, because of the cost.** Rough estimate: 16 models × 100 epochs on 23,816 training cubes is 1,500 to 2,000 GPU hours, or $400 to $1,000 at $0.22 to $0.50 per hour for an RTX 3090. It is scaled up from our inference speed; no training was timed.
 
 ---
 

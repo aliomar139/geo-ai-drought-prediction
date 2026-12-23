@@ -170,7 +170,25 @@ The Earthformer of the paper's "this study" block is not in `model_weights.zip`.
 - **Run:** 23 December 2026, RunPod pod with an NVIDIA RTX 3070 (8 GB), test batch size 1. Inference took 8 minutes on OOD-t, 31 minutes on OOD-st and 47 minutes on OOD-s.
 - **Environment:** a separate Python 3.10 environment, set up by [runpod/ef_setup.sh](runpod/ef_setup.sh), with torch 1.13.1, pytorch-lightning 1.7.7, torchmetrics 0.7.3, omegaconf 2.3.0 and einops 0.6.1. It also needs setuptools: torchmetrics 0.7.3 imports `pkg_resources`, which new virtual environments no longer include.
 - **Score folder:** the OOD-t score folder is in the shared Drive folder `greenearthnet-repro/scores/earthformer_retrained_seed0/ood-t_chopped/`, for its outperformance in Table 2 and Fig. 9 (task A4).
-- **Not run:** the three EarthNet2021 models of Table 2 (ConvLSTM, SG-ConvLSTM, Earthformer). They are models from other teams for the earlier EarthNet2021 challenge, each with its own repository, weights and data format.
+
+### EarthNet2021 models, OOD-t (paper: Table 2), task X1
+
+Three models that other teams trained for the earlier EarthNet2021 challenge. They predict satellite bands, and NDVI is computed from the predicted red and near-infrared. Nothing was retrained.
+
+| Model | R² | RMSE | NSE | \|bias\| | Outperformance | RMSE, first 25 days |
+|---|---|---|---|---|---|---|
+| ConvLSTM, paper | 0.51 | 0.18 | -0.37 | 0.12 | 43.9% | 0.12 |
+| ConvLSTM, ours | 0.507 | 0.181 | -0.368 | 0.123 | 42.9% | 0.124 |
+| SGED-ConvLSTM, paper | 0.53 | 0.19 | -0.33 | 0.14 | 45.8% | 0.11 |
+| SGED-ConvLSTM, ours | 0.529 | 0.194 | -0.331 | 0.135 | 45.7% | 0.109 |
+| Earthformer, paper | 0.49 | 0.17 | -0.27 | 0.12 | 47.2% | 0.11 |
+| Earthformer, ours | 0.488 | 0.170 | -0.273 | 0.117 | 46.2% | 0.112 |
+
+- **Match:** every score agrees with the paper to its two decimals, and outperformance is within 1 point. As in the paper, all three are below climatology in R² and below the models trained on GreenEarthNet.
+- **Weights:** ConvLSTM is from `dcodrut/weather2land` (commit `688cdd9`) and SGED-ConvLSTM from `rudolfwilliam/satellite_image_forecasting` (commit `86d8143`). The official link to the Earthformer weights returns "access denied", so we used the Internet Archive's copy of that link from 17 May 2025. Its SHA-1 equals the one in the archive's index, and every weight fits the published model.
+- **Data:** the converter in the authors' `earthnet` package turns each cube into the EarthNet2021 format. The remaining input steps follow each repository's data loader.
+- **An open choice for SGED-ConvLSTM:** the paper does not say what goes into its mask channel. The converter gives clouds only, and that is the result above. Its training code also marks pixels without vegetation; doing the same here gives R² 0.473 and outperformance 38.0%, further from the paper. We chose the first version as the main one before the full run.
+- **Run:** 23 December 2026, Modal, 8 T4 GPUs, 3 to 6 minutes per season, with [modal/x1_earthformer_en21.py](modal/x1_earthformer_en21.py) and [modal/x1_convlstm_en21.py](modal/x1_convlstm_en21.py). Files: `results/*_en21_seed0_*`.
 
 ### Other models on unseen places (paper: supplement Table 6), task H6
 
@@ -273,6 +291,26 @@ The authors' published cloud mask (UNet on red, green, blue and near-infrared) a
 - **Not run:** the 13-band UNet, because the authors' download server did not respond. GreenEarthNet has only four bands, so that mask is not used in the dataset.
 - **Run:** 23 December 2026, Modal, 8 CPU cores, 3 minutes, with [modal/a8_cloudmask.py](modal/a8_cloudmask.py) and [modal/a8_table1.py](modal/a8_table1.py). Values: [results/table1_cloudmask.csv](results/table1_cloudmask.csv).
 
+### Carbon uptake at a flux tower (paper: Fig. 10), task A9, approximation
+
+GPP is the carbon that plants take up. A line fitted between NDVI and the GPP measured at the Grillenburg tower (Germany) for 2017 to 2019 is used to estimate GPP later, first from observed NDVI, then from a PredRNN forecast. No code is published for this figure, so we rebuilt it from the text of supplement G.
+
+| Step | Paper | Ours |
+|---|---|---|
+| GPP from observed NDVI, January 2020 to April 2021, R² | 0.53 | 0.50 |
+| GPP from forecast NDVI, May to July 2021, R² | 0.21 | **-2.04** |
+| Forecast RMSE at 0–25 / 25–50 / 50–75 / 75–100 days (paper read from the plot) | 1.0 / 3.0 / 2.5 / 5.0 | 4.3 / 6.2 / 4.6 / 8.9 |
+
+![Measured and modelled carbon uptake at Grillenburg](figures/fig10_carbon.png)
+
+- **Observed NDVI: reproduced.** The grassland outline is the one in the paper, and R² is between 0.36 and 0.61 for the other choices we tried.
+- **Forecast: not reproduced.** The curve has the shape of the paper's (peak in early June, then a fall), but the errors are much larger in every version we tried (R² -0.98 at best). An R² below 0 means that the mean of the period would be a better estimate.
+- **What we see in the data:** measured GPP falls from 14.5 to 0.9 within 10 days in mid-June 2021 and then recovers. The meadow was probably mown, which a weather-driven forecast cannot know. Even observed NDVI gives R² -0.10 on these dates.
+- **What we cannot explain:** the measured curve in the paper is smoother than ours. Averaging GPP over 31 days, tried after seeing the result, gives 0.53 for the first step but makes the forecast R² worse (-7.6).
+- **Our choices:** grassland is class 30 of ESA WorldCover 2020, NDVI is interpolated in time, GPP is `GPP_NT_VUT_REF` averaged over 5 days, and the forecast is the mean of three PredRNN seeds. All variants are in [results/fig10_carbon.csv](results/fig10_carbon.csv).
+- **Tower data:** ICOS, Bernhofer et al. (2022), station DE-Gri, [hdl.handle.net/11676/sk8HgEHpNDg28eGf_O4W5eqr](https://hdl.handle.net/11676/sk8HgEHpNDg28eGf_O4W5eqr), CC BY 4.0. The file is not in this repository.
+- **Run:** 23 December 2026, Modal, with [modal/a9_carbon.py](modal/a9_carbon.py) and [figures/fig10_carbon.py](figures/fig10_carbon.py).
+
 ### Gaps to the paper
 
 Most values agree with the paper to its two decimals. Where they do not:
@@ -284,6 +322,7 @@ Most values agree with the paper to its two decimals. Where they do not:
 | 2 | Kalman filter R² (sample) | 0.41 | 0.36 | Unexplained, see task A7. |
 | 2 | Prophet outperformance (sample) | 60.6% | 55.1% | Partly an effect of the sample, see task A7. |
 | 1 | UNet RGBNir F1 | 0.90 | 0.93 | Unexplained, see task A8. |
+| Fig. 10 | GPP from forecast NDVI, R² | 0.21 | -2.04 | Rebuilt without the authors' code, see task A9. |
 | 4 | With cloud mask token, RMSE | 0.16 | 0.15 | R² matches. |
 | 4 | With last-pixel V̂0, RMSE | 0.15 | 0.14 | R² matches. |
 | 2 | PredRNN R² / SimVP \|bias\| | 0.62 / 0.09 | 0.616 / 0.095 | Gaps of 0.004 and 0.005, at the edge of the paper's rounding. |
@@ -357,6 +396,5 @@ Results go to `out/scores/<model>_<variant>_seed<seed>/<split>/`, with one line 
 
 ## Not covered
 
-- **The three EarthNet2021 models of Table 2** (task X1: ConvLSTM, SG-ConvLSTM and Earthformer from the earlier EarthNet2021 challenge, each from another team's repository with its own weights and data format; the retrained Earthformer is covered above).
-- **The weather-conditioning study of Fig. 6** (task X2): it needs training 16 models.
+- **The weather-conditioning study of Fig. 6** (task X2): not done because of the cost. Only 2 of its 18 models have published weights. Training the other 16 would take roughly 1,500 to 2,000 GPU hours ($400 to $1,000), an estimate scaled up from our inference speed.
 - **Training from scratch:** the paper trains for 100 epochs with batch size 32 on two A100 GPUs.
