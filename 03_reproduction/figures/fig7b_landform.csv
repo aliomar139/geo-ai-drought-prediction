@@ -1,0 +1,11 @@
+landform,locations,RMSE_median,RMSE_q90
+Flat,148,0.1377,0.1887
+Shoulder,159,0.1256,0.1875
+Footslope,157,0.1355,0.1854
+Summit,104,0.1261,0.2081
+Ridge,182,0.133,0.1801
+Spur,179,0.1335,0.1884
+Hollow,181,0.1317,0.1824
+Slope,197,0.134,0.1862
+Valley,183,0.1312,0.188
+Depression,81,0.1275,0.1901

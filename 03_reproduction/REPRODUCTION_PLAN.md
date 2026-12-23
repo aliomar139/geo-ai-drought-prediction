@@ -22,12 +22,12 @@ Deadline: reproduction report due **12 January 2027**.
 | H4 | Contextformer ablations (Table 4) | H | 1 | **Done**, outperformance in A4 (branch `h1-h5-published-models`) |
 | H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | **Done** (branch `h1-h5-published-models`) |
 | H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | **Running** on a second pod (OOD-st, then OOD-s); PredRNN seed 42 on OOD-st done for Fig. 8 |
-| A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`); outperformance 21.0% (paper 21.8%), from A3 |
-| A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **Done**: all 238 cubes built on Kaggle (which kernel holds which cubes: `kaggle/README.md`, "A2 state") |
-| A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Scored** on all 238 locations: R², RMSE and bias match the paper, NSE and outperformance differ (see `README.md`). Climatology and previous-year scores are on Drive; left: copy the persistence scores |
-| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | **Done** for the 21 runs of Tables 2 and 4: 1.5 to 4.5 points below the paper, same ranking in Table 2 (see `README.md`). Fig. 9 lacks Earthformer: its OOD-t score folder is on Drive (X1) |
-| A5 | Figures 3, 5, 7, 8 | A | 2 | Figs. 3, 5, 7 and 8 **ready to start** (PredRNN seed 42 OOD-st score folder on Drive for Fig. 8) |
-| A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | To do: A2 method works; about 33 h of Kaggle CPU time (see A6) |
+| A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`) |
+| A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **Done** twice: on Kaggle (cubes backed up on Drive), then on Modal with settings that match the published cubes better (`modal/README.md`). The second set is the one scored |
+| A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Done** on all 238 locations with the second set of cubes: both baselines match the paper (see `README.md`) |
+| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | Scored against the first climatology (1.5 to 4.5 points below the paper). **To rerun** against the second one, with Earthformer: `a4_outperformance_colab.ipynb` |
+| A5 | Figures 3, 5, 7, 8 | A | 2 | Figs. 5 and 7b **done** (`figures/`); Figs. 3, 7a and 8 **ready to start** |
+| A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | **Done** on all 878 locations, run on Modal: within 0.01 of the paper (see `README.md`) |
 | A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | Optional, deferred (needs A2 cubes + E-OBS weather) |
 | A8 | Cloud mask training on CloudSEN12 (Table 1) | A | 3 | Optional |
 | A9 | Carbon uptake (GPP) downstream task (Fig. 10), approximate | A | 3 | Optional |
@@ -145,7 +145,7 @@ Climatology, previous year and the local time-series models read full cubes from
 ### A6: climatology on OOD-s and OOD-st (Table 5)
 - Same method as A2/A3 for the OOD-s/OOD-st locations (878 locations, 2017–2022). Run it only once A2 has passed its check.
 - Paper targets: OOD-s R² 0.50, RMSE 0.15; OOD-st R² 0.56, RMSE 0.19.
-- Cost estimate from the A2 run: about 34 min per cube with 3 builds per notebook, so 878 locations take about 166 notebook-hours: about 33 h with 5 Kaggle CPU notebooks in parallel. The scripts expect these full cubes in `test/` (see `pred_suffix` in `climatology.py`). Reuse `kaggle/make_shards.py` with the OOD-s/OOD-st file list.
+- **How it is done:** on Modal, `modal/a6_climatology.py`: builds each cube, checks it against the published cubes, scores it with the authors' functions and keeps only the scores. Settings, checks and cost are in `modal/README.md`.
 
 ### A7 (optional): Kalman filter, LightGBM, Prophet
 - Script: `model_pixelwise/predict_kalman_xgb_prophet.py`. Needs the A2 cubes plus E-OBS v26 weather merged in.

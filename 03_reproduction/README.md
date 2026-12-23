@@ -54,28 +54,31 @@ Values are mean ± standard deviation over the seeds 42, 97 and 27.
 | Model | R² | RMSE | NSE | \|bias\| | Outperformance | RMSE, first 25 days | Status |
 |---|---|---|---|---|---|---|---|
 | Persistence, paper | 0.00 | 0.23 | -1.28 | 0.17 | 21.8% | 0.09 | |
-| Persistence, ours | 0.0000 | 0.2265 | -1.2755 | 0.1683 | 21.0% | 0.0875 | Done |
+| Persistence, ours | 0.0000 | 0.2265 | -1.2755 | 0.1683 | 21.0% (first climatology) | 0.0875 | Done |
 | Climatology, paper | 0.58 | 0.18 | -0.34 | 0.13 | | 0.16 | |
-| Climatology, ours | 0.5828 | 0.1806 | -0.2511 | 0.1315 | | 0.1538 | Done; NSE differs |
+| Climatology, ours | 0.5824 | 0.1809 | -0.3441 | 0.1327 | | 0.1570 | Done |
 | Previous year, paper | 0.56 | 0.20 | -0.40 | 0.14 | 19.3% | 0.18 | |
-| Previous year, ours | 0.5648 | 0.1995 | -0.4506 | 0.1430 | 15.2% | 0.1854 | Done; NSE and outperformance differ |
+| Previous year, ours | 0.5640 | 0.1959 | -0.3992 | 0.1391 | 19.3% | 0.1818 | Done |
 
 Persistence (task A1) was run on 22 December 2026 on a Windows laptop (8 worker processes, 6 minutes) with the same pinned data stack as the notebook, using `local/download.py` and `local/run_persistence.py`. Persistence is deterministic, so it has no seeds.
 
 Climatology and previous year need full 2017–2022 cubes for each OOD-t location (`iidx/`), which are not public. Task A2 rebuilds them with the authors' cube builder; the scripts, the check that rebuilt cubes match the public ones, and the run log are in [kaggle/](kaggle/README.md).
 
-Climatology and previous year (task A3) were run on 22 December 2026 as a Kaggle CPU kernel (4 cores, 124 minutes for the three baselines), on all 238 locations and 1,904 test cubes. The kernel also recomputed persistence, with the same scores as on the laptop. Outperformance is measured against our climatology. All three baselines are deterministic, so in `summary_oodt.csv` they have a single value in the `mean` column.
+Climatology and previous year (task A3) were scored twice on all 238 locations and 1,904 test cubes. All baselines are deterministic, so in `summary_oodt.csv` they have a single value in the `mean` column.
 
-**Comparison with the paper.** R², RMSE and |bias| agree with the paper to its two decimals for all three baselines. The first-25-day RMSE of climatology (0.154 against 0.16) and previous year (0.185 against 0.18) is within 0.01. Larger gaps:
+1. **First set of cubes** (22 December 2026, Kaggle): built with the current cube builder. R², RMSE and |bias| matched the paper, but NSE and outperformance did not.
+2. **Second set of cubes** (23 December 2026, Modal): built with two builder options turned off, because the rebuilt images then match the published test cubes better. The settings were chosen by comparing images, before any score was computed. These are the values in the table above and in `results/`.
 
-| Quantity | Paper | Ours |
-|---|---|---|
-| Climatology NSE | -0.34 | -0.25 |
-| Previous year NSE | -0.40 | -0.45 |
-| Previous year outperformance | 19.3% | 15.2% |
-| Persistence outperformance | 21.8% | 21.0% |
+| Quantity | Paper | First set | Second set |
+|---|---|---|---|
+| Climatology NSE | -0.34 | -0.25 | -0.34 |
+| Climatology RMSE, first 25 days | 0.16 | 0.154 | 0.157 |
+| Previous year NSE | -0.40 | -0.45 | -0.40 |
+| Previous year outperformance | 19.3% | 15.2% | 19.3% |
 
-The likely source is the input: our `iidx/` cubes are rebuilt, not the authors' originals, and persistence, which does not use them, matches on every metric except outperformance, which is measured against climatology. NSE divides by the variance of each pixel's NDVI, so it can react strongly to small changes where NDVI varies little. We have not tested this explanation: it would need the authors' original cubes. Outperformance values in task A4 use the same climatology and carry the same caveat.
+**Why the sets differ.** Since 25 January 2022, Sentinel-2 images carry an offset of +0.1 in reflectance. The published 2022 cubes still contain it, while the current builder removes it. The builder also got an option to enlarge images before the cloud mask, which our first set used. Both changes to the builder date from March 2023. Details and checks are in [modal/README.md](modal/README.md).
+
+**Effect on the published test set.** With the offset, NDVI in the 2022 test cubes is lower than in earlier years for a technical reason, not because of the vegetation. Our second set repeats this on purpose, to reproduce the paper.
 
 ## Other published models (track H)
 
@@ -143,6 +146,15 @@ Ablations: seed 42 only. The outperformance column of the paper's Table 4 is in 
 
 Mean ± standard deviation over the seeds 42, 97 and 27. OOD-st has 7,024 minicubes and OOD-s 10,536; one run took 9 minutes on OOD-st and 14 minutes on OOD-s. Per-season and per-land-cover values are in [results/summary_oodst.csv](results/summary_oodst.csv) and [results/summary_oods.csv](results/summary_oods.csv).
 
+**Climatology on OOD-s and OOD-st** (task A6), on all 878 locations:
+
+| Split | Paper R² | Ours | Paper RMSE | Ours |
+|---|---|---|---|---|
+| OOD-s | 0.50 | 0.494 | 0.15 | 0.151 |
+| OOD-st | 0.56 | 0.561 | 0.19 | 0.189 |
+
+Run on Modal on 23 December 2026 with cubes rebuilt like the second set of task A3; see [modal/README.md](modal/README.md).
+
 ### Retrained Earthformer (paper: Tables 2 and 6), task X1
 
 The Earthformer of the paper's "this study" block is not in `model_weights.zip`. Its code and weights are on branch `earthnet2021x` of `gaozhihan/earth-forecasting-transformer` (commit `009d911e`, checkpoint `earthformer_earthnet2021x_cond.pt`, configuration `earthformer_earthnet2021x_cond_v1.yaml`). [runpod/ef_predict.py](runpod/ef_predict.py) builds the model from that configuration, loads the weights strictly (every weight must match), predicts NDVI for a test split with that repository's own data loader, and writes the 20 target steps in the format of `earthnet-models-pytorch`. The authors' `eval.py` then scores them unchanged.
@@ -160,6 +172,8 @@ The Earthformer of the paper's "this study" block is not in `model_weights.zip`.
 
 
 ### Outperformance of climatology, OOD-t (paper: Tables 2 and 4, Fig. 9), task A4
+
+> The values in this section use the first climatology of task A3. They are to be recomputed with the second one, which matches the paper. A preliminary check gives 67.1% for Contextformer-6M (paper: 66.8%), so most of the gap below should close.
 
 Share of samples (a location and land cover pair, 729 in total) where a model beats climatology on at least 3 of the 4 metrics by more than the authors' thresholds.
 
@@ -248,7 +262,7 @@ Results go to `out/scores/<model>_<variant>_seed<seed>/<split>/`, with one line 
 - **Data loading:** `num_workers` in the model config is set from 32 to 2, because the Colab machine has 2 CPU cores. This does not affect the results.
 - **Scoring:** the functions of the authors' `eval.py` are called unchanged from a short script, with 2 worker processes and without a comparison directory. Run as a script, `eval.py` starts 20 processes and expects climatology scores to compare against.
 - **Weights download:** fetched over 8 connections with `aria2c`, because a single connection to Zenodo is slow.
-- **Baselines (track A):** persistence ran on a laptop instead of Colab; the scoring functions are the authors', unchanged. Climatology and previous year use `iidx/` cubes rebuilt with `earthnet-minicuber` (commit `2e29d21`, Sentinel-2 from Microsoft Planetary Computer, the authors' settings), not the authors' original cubes. To fit in memory they are built one calendar year at a time on the same 5-day date grid; this was checked to give identical values. See [kaggle/README.md](kaggle/README.md).
+- **Baselines (track A):** persistence ran on a laptop instead of Colab; the scoring functions are the authors', unchanged. Climatology and previous year use cubes rebuilt with `earthnet-minicuber` (commit `2e29d21`, Sentinel-2 from Microsoft Planetary Computer), not the authors' original cubes. Two options of the builder are turned off to match the published cubes, failed downloads are retried instead of being saved as blank pixels, and where tiles overlap the one covering most of the area is used. See [modal/README.md](modal/README.md) and, for the first set, [kaggle/README.md](kaggle/README.md).
 - **Track H on RunPod:** the environment is built with `uv` (Python 3.10) and the same pinned versions, plus `bottleneck` 1.3.7. Each config is copied with only `num_workers` (32 to 10) and, for Contextformer-16M, the test batch size (8 to 4) changed; neither affects the results. Scoring uses the authors' `eval.py` functions with 14 worker processes.
 - **SimVP, spatial shuffle:** the published config `simvp/spatialshuffle/seed=42.yaml` sets `encdec_filtersize: 3`, but the published checkpoint has 5 × 5 kernels and does not load with it. Our copy of the config sets 5 ([runpod/fix_simvp_shuffle.sh](runpod/fix_simvp_shuffle.sh)); nothing else is changed.
 
