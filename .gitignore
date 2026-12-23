@@ -33,3 +33,8 @@ credentials*.json
 Thumbs.db
 desktop.ini
 ~$*
+
+# Kaggle kernel metadata (holds the account name) and generated shard folders
+kernel-metadata.json
+03_reproduction/kaggle/a2_rebuild_*/
+!03_reproduction/kaggle/a2_rebuild_test/

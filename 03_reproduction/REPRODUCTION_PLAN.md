@@ -22,13 +22,13 @@ Deadline: reproduction report due **12 January 2027**.
 | H4 | Contextformer ablations (Table 4) | H | 1 | **Done** except outperformance (A4) (branch `h1-h5-published-models`) |
 | H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | **Done** (branch `h1-h5-published-models`) |
 | H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | Optional |
-| A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | To do |
-| A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | To do |
-| A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | Blocked by A2 |
-| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | Blocked by A3, H1–H4 |
-| A5 | Figures 3, 5, 7, 8 | A | 2 | Blocked by H0 outputs (see §3) |
-| A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | Blocked by A2 method |
-| A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | Optional |
+| A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`); outperformance 21.0% (paper 21.8%), from A3 |
+| A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **Done**: all 238 cubes built on Kaggle (which kernel holds which cubes: `kaggle/README.md`, "A2 state") |
+| A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Scored** on all 238 locations: R², RMSE and bias match the paper, NSE and outperformance differ (see `README.md`). Left: copy the score folders to Drive |
+| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | Baselines part done in A3; **ready to start**: score folders of the 21 runs in Tables 2 and 4 are on Drive |
+| A5 | Figures 3, 5, 7, 8 | A | 2 | Figs. 3, 5 and 7 **ready to start**; Fig. 8 also needs PredRNN seed 42 on OOD-st (Hadi) |
+| A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | To do: A2 method works; about 33 h of Kaggle CPU time (see A6) |
+| A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | Optional, deferred (needs A2 cubes + E-OBS weather) |
 | A8 | Cloud mask training on CloudSEN12 (Table 1) | A | 3 | Optional |
 | A9 | Carbon uptake (GPP) downstream task (Fig. 10), approximate | A | 3 | Optional |
 | X1 | EarthNet2021 models and retrained Earthformer (Table 2, 4 rows) | Unassigned | 3 | Optional |
@@ -112,6 +112,7 @@ CPU work and data preparation. No GPU needed except for A8.
 - Call `score_over_dataset` and `summarize_scores` for `ood-t_chopped` only. The script's `__main__` loops over five splits with 20 workers.
 - Paper target: R² 0.00, RMSE 0.23, NSE -1.28, |bias| 0.17, outperformance 21.8%, RMSE first 25 days 0.09.
 - Done when: metric file committed. Persistence scores go to Drive as well, for A4.
+- **Result (22 Dec 2026, laptop, Windows, 8 workers, 6 min):** R² 0.0000, RMSE 0.2265, NSE -1.2755, |bias| 0.1683, RMSE first 25 days 0.0875. Matches the paper. Scripts: `local/run_persistence.py`, `local/download.py`. The A3 kernel recomputes persistence on Kaggle to get its outperformance against climatology.
 
 ### A2: rebuild the multi-year cubes
 Climatology, previous year and the local time-series models read full cubes from a folder `iidx/`, which is not public.
@@ -120,11 +121,13 @@ Climatology, previous year and the local time-series models read full cubes from
 - **Content:** Sentinel-2 `B04`, `B8A`, `SCL` and the cloud mask, built with `earthnet-minicuber` using the settings in the authors' README, for 2017-01-01 to 2022-12-31. Rename variables to match the dataset (`s2_B04`, `s2_B8A`, `s2_SCL`, `s2_dlmask`).
 - **Test on 2 locations first:** for dates covered by both, the rebuilt NDVI must match the OOD-t cube (same grid, near-identical values). Then run all 238.
 - Done when: 238 cubes in `data/greenearthnet/iidx/`, a check script and its output committed under `03_reproduction/rebuild/`, and the build settings documented.
+- **How it is done:** on Kaggle CPU notebooks, code and check results in `03_reproduction/kaggle/` (it replaces `rebuild/`). The check kernel `a2_rebuild_test/` passed on 2 locations: grid error below 1e-14, NDVI correlation 1.000 and 0.999, cloud mask agreement 98.6%. The rebuilt cubes live in the Kaggle kernels' outputs (`iidx/`); `kaggle/README.md` lists which kernel holds which cubes and how to finish any that failed.
 
 ### A3: climatology and previous year (Table 2)
 - Scripts: `model_pixelwise/climatology.py`, `model_pixelwise/previousyear.py`, on `ood-t_chopped` with `iidx/` from A2. Climatology averages NDVI per day of year over all years except the target year.
 - Paper targets: climatology R² 0.58, RMSE 0.18, NSE -0.34, |bias| 0.13, RMSE first 25 days 0.16. Previous year R² 0.56, RMSE 0.20, NSE -0.40, |bias| 0.14, outperformance 19.3%, RMSE first 25 days 0.18.
 - Done when: both metric files committed, score folders on Drive, and the differences from the paper discussed (rebuilt cubes, not the originals).
+- **How it is run:** Kaggle kernel `kaggle/a3_baselines/`, with every A2 kernel as an input. It also scores persistence and the outperformance of persistence and previous year against climatology. If some locations still lack a cube, it scores all three models on the locations that have one and names the files `..._subset<N>_...`; such numbers are provisional and must be labelled so.
 
 ### A4: outperformance score (Tables 2, 4) and Fig. 9
 - Use `summarize_scores(score_dir, compare_dir=<climatology scores>)` from `eval.py` on every score folder that track H puts on Drive. CPU only.
@@ -142,6 +145,7 @@ Climatology, previous year and the local time-series models read full cubes from
 ### A6: climatology on OOD-s and OOD-st (Table 5)
 - Same method as A2/A3 for the OOD-s/OOD-st locations (878 locations, 2017–2022). Run it only once A2 has passed its check.
 - Paper targets: OOD-s R² 0.50, RMSE 0.15; OOD-st R² 0.56, RMSE 0.19.
+- Cost estimate from the A2 run: about 34 min per cube with 3 builds per notebook, so 878 locations take about 166 notebook-hours: about 33 h with 5 Kaggle CPU notebooks in parallel. The scripts expect these full cubes in `test/` (see `pred_suffix` in `climatology.py`). Reuse `kaggle/make_shards.py` with the OOD-s/OOD-st file list.
 
 ### A7 (optional): Kalman filter, LightGBM, Prophet
 - Script: `model_pixelwise/predict_kalman_xgb_prophet.py`. Needs the A2 cubes plus E-OBS v26 weather merged in.
