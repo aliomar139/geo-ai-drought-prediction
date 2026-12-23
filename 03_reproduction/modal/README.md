@@ -1,4 +1,8 @@
-# Full cubes and climatology on Modal (tasks A3 and A6)
+# modal: scripts that ran on Modal cloud machines (tasks A3, A6 to A9, X1)
+
+Modal rents machines by the second, and everything here fit in its free credit ($13 in total). A "cube" is the stack of all satellite images of one place. The authors did not publish the multi-year cubes that the climatology baseline needs, so most of this page is about rebuilding them.
+
+## Full cubes and climatology (tasks A3 and A6)
 
 `a6_climatology.py` rebuilds the full 2017–2022 Sentinel-2 cube of every test location (238 for OOD-t, 878 for OOD-s and OOD-st), checks it against the published test cubes, and scores the climatology with the authors' `climatology.py`. On OOD-t it also scores the previous-year baseline. Only the scores are kept, not the cubes. The commands are at the top of the script. `a6_speed_test.py` holds the shared environment and the first speed test.
 
@@ -38,7 +42,7 @@ Test on 4 published cubes, share of pixels that are usable in both or in neither
 - `a7_local_models.py`, then `a7_table2.py`: Kalman filter, LightGBM and Prophet on a sample of pixels. It reads the climatology scores of A6 from the Modal volume to know which pixels are scored.
 - `a8_cloudmask.py`, then `a8_table1.py`: the published cloud mask on CloudSEN12.
 
-The commands are at the top of each script; results and checks are in [../README.md](../README.md).
+The commands are at the top of each script; results and checks are in [main_test.md](../findings/main_test.md) (A7) and [cloudmask_and_carbon.md](../findings/cloudmask_and_carbon.md) (A8).
 
 ## EarthNet2021 models and carbon uptake (tasks X1 and A9)
 

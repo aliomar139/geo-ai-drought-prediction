@@ -1,30 +1,30 @@
-# 03_reproduction - re-run the paper's experiments
+# 03_reproduction - run the paper's experiments again
 
 One job: reproduce the paper's tables and figures with the authors' code, published weights and public data, and record every run.
 
-**Status: finished on 24 December 2026.** Every task in the plan is done except X2 (see below). `README.md` holds all results for the report.
+**Status: finished on 24 December 2026**, except X2. Use this page only to rerun or correct something.
+
+**X2 (Fig. 6) is decided: do not start it.** 16 of its 18 models have no published weights, and training them would cost roughly $400 to $1,000. The reasoning is in section 5 of `task_details.md`.
 
 ## Inputs
-- Working: `REPRODUCTION_PLAN.md` (the tasks, owners, paper targets and done conditions; start from your task ID)
-- Working: `greenearthnet_oodt_reproduction.ipynb` (the working Colab pipeline: environment, downloads, inference, scoring)
-- Working, track A: `kaggle/README.md` (Kaggle CPU kernels for A1–A4: cube rebuild, baselines, their limits and current state) and `local/` (laptop scripts used for A1)
-- Reference: `../_shared/prechecks.md` (dataset sizes, locations, server quirks, environment)
-- Reference: `../_shared/paper/explained.md` (section 7: what reproduction needs)
+- Working: `REPRODUCTION_PLAN.md` (status of each task; start from the task ID)
+- Working: `task_details.md` (only the section of your task, and section 2, the shared rules)
+- Reference: `findings/how_we_ran_it.md` (environment, versions, commands)
+- Reference: `../_shared/prechecks.md` (dataset sizes, server quirks)
 
-Do NOT load: `../02_summary-and-talk/`, `../_archive/`, the notebook's cell outputs unless debugging.
+Then load the README of the one script folder you need: `runpod/`, `modal/`, `kaggle/` or `local/`. Do NOT load all of `findings/`, notebook outputs, `../02_summary-and-talk/` or `../_archive/`.
 
 ## Process
-1. Pick a task of your own track (H for Hadi, A for Ali) from the plan's Status table.
-2. Follow the plan's shared rules (section 2) and the task's steps.
-3. Commit the metric files to `results/`, update `README.md` and the plan's Status column.
-
-## Decided: not done
-- **X2 (Fig. 6, weather conditioning):** too expensive. 16 of its 18 models have no published weights and would need training, roughly $400 to $1,000 of GPU rental. Do not start it; the reasoning is in section 5 of the plan.
+1. Find the task in the plan and read its section in `task_details.md`.
+2. Run it with the scripts of its folder. Change the authors' code only as section 2 allows.
+3. Save the score file to `results/`, then update the matching file in `findings/`. If the result differs from the paper, add it to `findings/gaps.md`.
+4. Update the task's row in the plan, and `README.md` if the answer to "did it match?" changed.
 
 ## Outputs
-- `results/<model>_<variant>_seed<seed>_<split>_metrics_en21x.csv` and `results/summary_<split>.csv`
-- `README.md`: results tables, setup, and differences from the authors' instructions
-- Large outputs (per-pixel scores, predictions): the shared Google Drive folder `greenearthnet-repro/`, never git
+- `results/`: score files, named as in `results/README.md`
+- `findings/`: results in words and tables, one file per topic
+- `figures/`: images and the scripts that draw them
+- Large files (per-pixel scores, predictions): the shared Drive folder `greenearthnet-repro/`, never git
 
 ## Check
-Each run's metrics are compared with the paper target listed for its task in the plan. Any gap larger than the paper's reported std. dev. is explained in `README.md`.
+Compare each score with the paper target in `task_details.md`. A gap larger than the paper's own spread must be in `findings/gaps.md`, with a cause or the word "unexplained".

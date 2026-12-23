@@ -1,4 +1,4 @@
-# 02_summary-and-talk - own-words summary and talk
+# 02_summary-and-talk - summary and talk in our own words
 
 One job: a 2–4 page LaTeX summary of the paper and a 5-minute presentation. Due **29 Dec 2026**.
 
@@ -9,7 +9,8 @@ One job: a 2–4 page LaTeX summary of the paper and a 5-minute presentation. Du
 - Reference: `../_shared/paper/GreenEarthNet_Contextformer_Benson2024_arXiv2303.16198.pdf`
 - Reference: `prep.md` (talk outline, likely questions, checklist)
 - Reference: `../_shared/course/GeoAI_Agriculture_Guidelines.pdf` (local only)
-- Working: `../03_reproduction/README.md` (our reproduced numbers for the talk)
+- Working: `../03_reproduction/README.md` (what matched, on one page)
+- Working: `../03_reproduction/findings/gaps.md` (what didn't match, and why)
 
 Do NOT load: `../03_reproduction/` notebooks or raw results; `../_archive/`.
 

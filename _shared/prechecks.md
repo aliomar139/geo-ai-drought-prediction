@@ -1,5 +1,7 @@
 # Pre-checks: GreenEarthNet / Contextformer (arXiv 2303.16198)
 
+**Read this first:** these are our notes from before the reproduction. The data sizes, server quirks and the warning about the "extreme" split still hold. Two things turned out better than expected: we rebuilt the full cubes and the climatology baseline matches the paper, and the data also downloads from Hugging Face (`earthnet2021/greenearthnet`), which avoids the unreliable server. How we ran everything in the end is in [../03_reproduction/findings/how_we_ran_it.md](../03_reproduction/findings/how_we_ran_it.md).
+
 Checked 17 Dec 2026, before setting up the reproduction. Sources: the paper PDF, [greenearthnet](https://github.com/vitusbenson/greenearthnet) (main), [earthnet-models-pytorch](https://github.com/earthnet2021/earthnet-models-pytorch) v0.1.0, [earthnet-toolkit](https://github.com/earthnet2021/earthnet-toolkit), the public data bucket (listed file by file), Zenodo record 10793870, and two sample cubes opened with xarray.
 
 ## Summary
@@ -9,7 +11,7 @@ Checked 17 Dec 2026, before setting up the reproduction. Sources: the paper PDF,
 | Does the paper report results on the "extreme" split? | **No.** It uses only Val, OOD-t (main), OOD-s and OOD-st. |
 | Is 2018 in the training data? | **Yes.** Train covers 2017–2020. 367 training cubes are from 2018 at the exact same pixel windows as extreme cubes, so the extreme split is **not unseen data**. |
 | Does the extreme split exist and work with the code? | **Yes.** 3,972 cubes, 25.5 GB, same variables and cloud mask as the test sets. `test.py --track extreme_<march…july>` picks a 150-day window out of each 300-day cube. |
-| Can the climatology baseline be reproduced? | **Not exactly.** `climatology.py` needs full multi-year cubes (`iidx/`, `test/`) that are not in the public bucket or on Zenodo. An approximation is possible (below). |
+| Can the climatology baseline be reproduced? | **Yes, after rebuilding the cubes** (task A3). What we thought on 17 Dec: not exactly. `climatology.py` needs full multi-year cubes (`iidx/`, `test/`) that are not in the public bucket or on Zenodo. An approximation is possible (below). |
 | Data sizes | Smaller than our earlier notes said: OOD-t is 6.3 GB, not 14 GB. |
 | GPU (Kaggle 2×T4 / Colab) | Enough for inference. Main risks are the old software stack and session disk. |
 
@@ -46,7 +48,7 @@ Model weights: `https://zenodo.org/records/10793870/files/model_weights.zip` (2.
 
 ## Climatology baseline
 
-> **Superseded (22 Dec 2026):** the plan is now to rebuild the full cubes for the 238 OOD-t locations (task A2 in [../03_reproduction/REPRODUCTION_PLAN.md](../03_reproduction/REPRODUCTION_PLAN.md)), not the two-year approximation below. OOD-t has 238 locations, not 237.
+> **Superseded (22 Dec 2026):** we rebuilt the full cubes for the 238 OOD-t locations (task A2 in [../03_reproduction/REPRODUCTION_PLAN.md](../03_reproduction/REPRODUCTION_PLAN.md)) and did not need the two-year approximation below. OOD-t has 238 locations, not 237.
 
 - The paper's climatology for each cube is the mean NDVI by day of year from **all other years** of a full multi-year cube at that location.
 - Those full cubes (`iidx/` for OOD-t) are not public.

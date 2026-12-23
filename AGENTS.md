@@ -1,18 +1,18 @@
 # GeoAI drought prediction: agent entry
 
-Course project (AI4EO, GeoAI in Agriculture). We study and reproduce one paper: Benson et al., *Multi-modal Learning for Geospatial Vegetation Forecasting* (GreenEarthNet / Contextformer, CVPR 2024). Team: Ali and Hadi.
+Course project (AI4EO, GeoAI in Agriculture). We study and reproduce one paper: Benson et al., *Multi-modal Learning for Geospatial Vegetation Forecasting* (GreenEarthNet / Contextformer, CVPR 2024). Team: Ali and Hadi. Stages, deadlines and status: [CONTEXT.md](CONTEXT.md).
 
 ## Where things live
 
 | Folder | What it holds |
 |---|---|
 | `01_paper-selection/` | Milestone 1 submission (done) |
-| `02_summary-and-talk/` | Summary report + 5-minute talk, due 29 Dec 2026 |
-| `03_reproduction/` | Task plan, Colab notebook, per-run results |
+| `02_summary-and-talk/` | Summary report + 5-minute talk |
+| `03_reproduction/` | Results (`findings/`, `results/`, `figures/`), plan, scripts per machine |
 | `_shared/paper/` | The paper PDF and a plain-language explanation |
 | `_shared/prechecks.md` | Facts about the data, weights and environment |
 | `_tools/` | `links.py`: checks that every link and input path resolves |
-| `_archive/`, `_shared/course/` | Local only, git-ignored: other papers, course documents |
+| `_archive/`, `_shared/course/`, `data/` | Local only, git-ignored: other papers, course documents, downloaded data |
 
 ## Route by task
 
@@ -20,8 +20,10 @@ Course project (AI4EO, GeoAI in Agriculture). We study and reproduce one paper: 
 |---|---|---|
 | understand the paper | [_shared/paper/explained.md](_shared/paper/explained.md) | the PDF in `_shared/paper/` for detail |
 | work on the summary or talk | [02_summary-and-talk/CONTEXT.md](02_summary-and-talk/CONTEXT.md) | its rules on what an agent may write |
-| run or score a model, rebuild data, make a figure | [03_reproduction/CONTEXT.md](03_reproduction/CONTEXT.md) | your task in `03_reproduction/REPRODUCTION_PLAN.md` |
-| report status or deadlines | [CONTEXT.md](CONTEXT.md) | the Status table in the plan |
+| quote or explain a result | [03_reproduction/README.md](03_reproduction/README.md) | the one file in `03_reproduction/findings/` it points to |
+| explain a gap to the paper | [03_reproduction/findings/gaps.md](03_reproduction/findings/gaps.md) | the findings file of that table |
+| rerun or change something | [03_reproduction/CONTEXT.md](03_reproduction/CONTEXT.md) | your task in `03_reproduction/task_details.md` |
+| report status or deadlines | [CONTEXT.md](CONTEXT.md) | [03_reproduction/REPRODUCTION_PLAN.md](03_reproduction/REPRODUCTION_PLAN.md) per task |
 
 ## Rules
 
@@ -30,3 +32,4 @@ Course project (AI4EO, GeoAI in Agriculture). We study and reproduce one paper: 
 3. Data, checkpoints and predictions never go into git (see `.gitignore`).
 4. Do not read `_archive/`: it is not about this paper.
 5. After moving or renaming a file, run `python -I _tools/links.py`.
+6. Write for a reader who has not read the paper: say what a thing means before giving its number. Each fact has one home; link to it instead of copying it.

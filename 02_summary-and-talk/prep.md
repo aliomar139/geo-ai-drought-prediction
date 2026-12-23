@@ -26,11 +26,11 @@ One slide per row, six slides. Put one number or one picture per slide, not para
 ## Questions you'll likely get
 
 - *Why this paper and not another?* Public code, public data, an eval script that reproduces the paper's table, and a built-in drought test (summer 2022 in the test set, unseen during training). Name what you rejected and why: broken data, too much data, no code, or wrong topic.
-- *Did your numbers match?* Give both numbers and one reason for any gap.
+- *Did your numbers match?* Give both numbers and one reason for any gap. The gaps are listed in [../03_reproduction/findings/gaps.md](../03_reproduction/findings/gaps.md).
 - *What is NDVI?* A greenness index from red and near-infrared reflectance; healthy vegetation scores high.
 - *Why predict the change instead of NDVI directly?* Vegetation mostly persists week to week, so the change is smaller and easier to learn.
 - *Why is climatology such a strong baseline?* Seasons repeat; the hard part is the deviation from the usual year.
-- *How does this relate to drought?* It forecasts how vegetation responds to a dry or hot weather scenario; testing it on a drought period is the planned extension.
+- *How does this relate to drought?* It forecasts how vegetation responds to a dry or hot weather scenario; testing it on a drought period would be the next step. The test set already contains summer 2022.
 - *How would this work outside Europe?* Swap E-OBS weather for ERA5 and fine-tune; the cube builder already works worldwide.
 
 ---
@@ -39,7 +39,7 @@ One slide per row, six slides. Put one number or one picture per slide, not para
 
 - [ ] Read the PDF once end to end
 - [ ] Read [../_shared/paper/explained.md](../_shared/paper/explained.md)
-- [ ] Run `eval.py` with a pretrained model and note your numbers
+- [x] Run the pretrained model: R² 0.622, RMSE 0.141, beats climatology on 67.1% (paper: 0.62, 0.14, 66.8%). All results: [../03_reproduction/README.md](../03_reproduction/README.md)
 - [ ] Draft your own 6 slides
 - [ ] Rehearse aloud once with a timer (target 4:45)
 - [ ] Answer the questions above out loud without notes
