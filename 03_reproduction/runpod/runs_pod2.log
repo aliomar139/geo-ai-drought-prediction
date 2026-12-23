@@ -1,0 +1,61 @@
+2026-12-23 11:36:21 FAILED setup (see setup.log)
+2026-12-23 12:19:45 downloaded ood-st_chopped: 7024 of 7024 cubes, 22G, disk free 27G
+2026-12-23 12:19:45 start /workspace/geo/runs_one.txt ood-st_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=8
+2026-12-23 12:39:51 done predrnn_predrnn1M_seed42 ood-st_chopped inference=665s scoring=541s | predrnn_predrnn1M_seed42 ood-st_chopped: R2=0.5733  rmse=0.1497  nse=-0.0370  biasabs=0.0950  rmse_0_5=0.1056
+2026-12-23 12:39:52 end /workspace/geo/runs_one.txt ood-st_chopped
+2026-12-23 12:49:24 FAILED inference earthformer_retrained_seed0 ood-t_chopped (see logs/earthformer_retrained_seed0.ood-t_chopped.test.log)
+2026-12-23 12:49:25 FAILED inference earthformer_retrained_seed0 ood-st_chopped (see logs/earthformer_retrained_seed0.ood-st_chopped.test.log)
+2026-12-23 12:49:27 start /workspace/geo/runs_one.txt ood-st_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=8
+2026-12-23 12:53:40 session4 start
+2026-12-23 12:56:59 earthformer setup done (earthformer imports ok)
+2026-12-23 13:06:52 done earthformer_retrained_seed0 ood-t_chopped inference=476s scoring=117s | earthformer_retrained_seed0 ood-t_chopped: R2=0.5161  rmse=0.1573  nse=-0.1252  biasabs=0.1034  rmse_0_5=0.0941
+2026-12-23 13:44:42 done earthformer_retrained_seed0 ood-st_chopped inference=1860s scoring=410s | earthformer_retrained_seed0 ood-st_chopped: R2=0.4705  rmse=0.1646  nse=-0.2423  biasabs=0.1086  rmse_0_5=0.0998
+2026-12-23 13:44:43 start /workspace/geo/runs_one.txt ood-st_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=8
+2026-12-23 14:04:59 done convlstm_convlstm1M_seed42 ood-st_chopped inference=696s scoring=520s | convlstm_convlstm1M_seed42 ood-st_chopped: R2=0.5502  rmse=0.1603  nse=-0.1704  biasabs=0.1060  rmse_0_5=0.1074
+2026-12-23 14:05:01 end /workspace/geo/runs_one.txt ood-st_chopped
+2026-12-23 14:05:01 start /workspace/geo/runs_one.txt ood-st_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=8
+2026-12-23 14:05:05 session4 stopped after its current run; session5 takes over
+2026-12-23 14:05:05 session5 start
+2026-12-23 14:05:05 start /workspace/geo/runs_h6_list.txt ood-st_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=6 score=8
+2026-12-23 14:25:02 done convlstm_convlstm1M_seed97 ood-st_chopped inference=642s scoring=555s | convlstm_convlstm1M_seed97 ood-st_chopped: R2=0.5358  rmse=0.1603  nse=-0.1910  biasabs=0.1033  rmse_0_5=0.1074
+2026-12-23 14:39:46 done convlstm_convlstm1M_seed27 ood-st_chopped inference=868s scoring=571s | convlstm_convlstm1M_seed27 ood-st_chopped: R2=0.5516  rmse=0.1571  nse=-0.1318  biasabs=0.1016  rmse_0_5=0.1029
+2026-12-23 14:52:58 done predrnn_predrnn1M_seed97 ood-st_chopped inference=784s scoring=579s | predrnn_predrnn1M_seed97 ood-st_chopped: R2=0.5818  rmse=0.1453  nse=-0.0030  biasabs=0.0890  rmse_0_5=0.1083
+2026-12-23 15:04:00 done predrnn_predrnn1M_seed27 ood-st_chopped inference=781s scoring=460s | predrnn_predrnn1M_seed27 ood-st_chopped: R2=0.5929  rmse=0.1452  nse=0.0028  biasabs=0.0937  rmse_0_5=0.1048
+2026-12-23 15:17:53 done simvp_simvp6M_seed42 ood-st_chopped inference=758s scoring=535s | simvp_simvp6M_seed42 ood-st_chopped: R2=0.5439  rmse=0.1518  nse=-0.0745  biasabs=0.0962  rmse_0_5=0.1064
+2026-12-23 15:30:25 done simvp_simvp6M_seed97 ood-st_chopped inference=751s scoring=536s | simvp_simvp6M_seed97 ood-st_chopped: R2=0.5442  rmse=0.1550  nse=-0.1044  biasabs=0.0978  rmse_0_5=0.1105
+2026-12-23 15:41:35 done simvp_simvp6M_seed27 ood-st_chopped inference=776s scoring=430s | simvp_simvp6M_seed27 ood-st_chopped: R2=0.5427  rmse=0.1528  nse=-0.0802  biasabs=0.0970  rmse_0_5=0.1076
+2026-12-23 15:41:36 end /workspace/geo/runs_h6_list.txt ood-st_chopped
+2026-12-23 15:46:23 done nfunet_spatialshuffle_seed42_rerun ood-t_chopped inference=181s scoring=105s (test batch 8) | nfunet_spatialshuffle_seed42_rerun ood-t_chopped: R2=0.4200  rmse=0.2232  nse=-1.0705  biasabs=0.1678  rmse_0_5=0.1692
+2026-12-23 15:52:10 done nfunet_spatialshuffle_seed42_b24 ood-t_chopped inference=240s scoring=107s (test batch 24) | nfunet_spatialshuffle_seed42_b24 ood-t_chopped: R2=0.4056  rmse=0.2212  nse=-1.0602  biasabs=0.1650  rmse_0_5=0.1683
+2026-12-23 15:57:06 done contextformer_spatialshuffle_seed42_rerun ood-t_chopped inference=177s scoring=118s (test batch 8) | contextformer_spatialshuffle_seed42_rerun ood-t_chopped: R2=0.5074  rmse=0.1953  nse=-0.6762  biasabs=0.1315  rmse_0_5=0.1229
+2026-12-23 16:19:38 downloaded ood-s_chopped: 10536 of 10536 cubes, 31G, disk free 18G
+2026-12-23 17:17:44 done earthformer_retrained_seed0 ood-s_chopped inference=2849s scoring=637s | earthformer_retrained_seed0 ood-s_chopped: R2=0.4701  rmse=0.1523  nse=0.0305  biasabs=0.0857  rmse_0_5=0.0922
+2026-12-23 17:17:48 start /workspace/geo/runs_one.txt ood-s_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=16
+2026-12-23 17:40:39 done convlstm_convlstm1M_seed42 ood-s_chopped inference=980s scoring=391s | convlstm_convlstm1M_seed42 ood-s_chopped: R2=0.5053  rmse=0.1616  nse=-0.0759  biasabs=0.0977  rmse_0_5=0.1025
+2026-12-23 17:40:41 end /workspace/geo/runs_one.txt ood-s_chopped
+2026-12-23 17:40:41 start /workspace/geo/runs_one.txt ood-s_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=16
+2026-12-23 18:03:20 done convlstm_convlstm1M_seed97 ood-s_chopped inference=952s scoring=407s | convlstm_convlstm1M_seed97 ood-s_chopped: R2=0.4974  rmse=0.1610  nse=-0.0675  biasabs=0.0966  rmse_0_5=0.0999
+2026-12-23 18:03:21 end /workspace/geo/runs_one.txt ood-s_chopped
+2026-12-23 18:03:21 start /workspace/geo/runs_one.txt ood-s_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=16
+2026-12-23 18:28:43 done convlstm_convlstm1M_seed27 ood-s_chopped inference=1113s scoring=409s | convlstm_convlstm1M_seed27 ood-s_chopped: R2=0.5064  rmse=0.1599  nse=-0.0541  biasabs=0.0962  rmse_0_5=0.0999
+2026-12-23 18:28:44 end /workspace/geo/runs_one.txt ood-s_chopped
+2026-12-23 18:28:44 start /workspace/geo/runs_one.txt ood-s_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=16
+2026-12-23 18:49:26 done predrnn_predrnn1M_seed42 ood-s_chopped inference=806s scoring=436s | predrnn_predrnn1M_seed42 ood-s_chopped: R2=0.5381  rmse=0.1529  nse=0.0267  biasabs=0.0928  rmse_0_5=0.0955
+2026-12-23 18:49:27 end /workspace/geo/runs_one.txt ood-s_chopped
+2026-12-23 18:49:27 start /workspace/geo/runs_one.txt ood-s_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=16
+2026-12-23 19:12:07 done predrnn_predrnn1M_seed97 ood-s_chopped inference=838s scoring=522s | predrnn_predrnn1M_seed97 ood-s_chopped: R2=0.5297  rmse=0.1516  nse=0.0376  biasabs=0.0894  rmse_0_5=0.0906
+2026-12-23 19:12:09 end /workspace/geo/runs_one.txt ood-s_chopped
+2026-12-23 19:12:09 start /workspace/geo/runs_one.txt ood-s_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=16
+2026-12-23 19:15:38 autoend armed: the pod ends itself after the results are fetched (at the latest 07:00 UTC)
+2026-12-23 19:33:16 done predrnn_predrnn1M_seed27 ood-s_chopped inference=869s scoring=398s | predrnn_predrnn1M_seed27 ood-s_chopped: R2=0.5477  rmse=0.1439  nse=0.1172  biasabs=0.0827  rmse_0_5=0.0895
+2026-12-23 19:33:18 end /workspace/geo/runs_one.txt ood-s_chopped
+2026-12-23 19:33:18 start /workspace/geo/runs_one.txt ood-s_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=16
+2026-12-23 19:51:36 done simvp_simvp6M_seed42 ood-s_chopped inference=707s scoring=391s | simvp_simvp6M_seed42 ood-s_chopped: R2=0.5121  rmse=0.1502  nse=0.0319  biasabs=0.0859  rmse_0_5=0.1018
+2026-12-23 19:51:38 end /workspace/geo/runs_one.txt ood-s_chopped
+2026-12-23 19:51:38 start /workspace/geo/runs_one.txt ood-s_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=16
+2026-12-23 20:11:20 done simvp_simvp6M_seed97 ood-s_chopped inference=773s scoring=409s | simvp_simvp6M_seed97 ood-s_chopped: R2=0.4962  rmse=0.1532  nse=-0.0071  biasabs=0.0870  rmse_0_5=0.1067
+2026-12-23 20:11:22 end /workspace/geo/runs_one.txt ood-s_chopped
+2026-12-23 20:11:22 start /workspace/geo/runs_one.txt ood-s_chopped on NVIDIA GeForce RTX 3070, 128 CPUs, load=8 score=16
+2026-12-23 20:30:47 done simvp_simvp6M_seed27 ood-s_chopped inference=757s scoring=408s | simvp_simvp6M_seed27 ood-s_chopped: R2=0.4969  rmse=0.1500  nse=0.0278  biasabs=0.0839  rmse_0_5=0.1057
+2026-12-23 20:30:48 end /workspace/geo/runs_one.txt ood-s_chopped
+2026-12-23 20:30:50 session finished

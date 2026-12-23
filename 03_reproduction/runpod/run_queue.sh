@@ -5,6 +5,8 @@
 LIST=$1; SPLIT=$2
 ROOT=/workspace/geo; OUT=$ROOT/out; PY=$ROOT/env/bin/python
 LOAD_WORKERS=${LOAD_WORKERS:-10}; SCORE_WORKERS=${SCORE_WORKERS:-12}
+# optional per-split override, e.g. more scoring workers when runs do not overlap (out/workers.<split>)
+[ -f $OUT/workers.$SPLIT ] && . $OUT/workers.$SPLIT
 mkdir -p $OUT/logs $OUT/cfg
 GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)
 echo "$(date -u '+%F %T') start $LIST $SPLIT on $GPU, $(nproc) CPUs, load=$LOAD_WORKERS score=$SCORE_WORKERS" >> $OUT/runs.log
