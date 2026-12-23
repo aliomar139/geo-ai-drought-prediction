@@ -21,17 +21,17 @@ Deadline: reproduction report due **12 January 2027**.
 | H3 | Spatial-shuffle study (Table 3) | H | 1 | **Done** (branch `h1-h5-published-models`) |
 | H4 | Contextformer ablations (Table 4) | H | 1 | **Done**, outperformance in A4 (branch `h1-h5-published-models`) |
 | H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | **Done** (branch `h1-h5-published-models`) |
-| H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | Optional |
+| H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | **Running** on a second pod (OOD-st, then OOD-s); PredRNN seed 42 on OOD-st done for Fig. 8 |
 | A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`); outperformance 21.0% (paper 21.8%), from A3 |
 | A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **Done**: all 238 cubes built on Kaggle (which kernel holds which cubes: `kaggle/README.md`, "A2 state") |
 | A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Scored** on all 238 locations: R², RMSE and bias match the paper, NSE and outperformance differ (see `README.md`). Climatology and previous-year scores are on Drive; left: copy the persistence scores |
-| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | **Done** for the 21 runs of Tables 2 and 4: 1.5 to 4.5 points below the paper, same ranking in Table 2 (see `README.md`). Fig. 9 lacks Earthformer |
-| A5 | Figures 3, 5, 7, 8 | A | 2 | Figs. 3, 5 and 7 **ready to start**; Fig. 8 also needs PredRNN seed 42 on OOD-st (Hadi) |
+| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | **Done** for the 21 runs of Tables 2 and 4: 1.5 to 4.5 points below the paper, same ranking in Table 2 (see `README.md`). Fig. 9 lacks Earthformer: its OOD-t score folder is on Drive (X1) |
+| A5 | Figures 3, 5, 7, 8 | A | 2 | Figs. 3, 5, 7 and 8 **ready to start** (PredRNN seed 42 OOD-st score folder on Drive for Fig. 8) |
 | A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | To do: A2 method works; about 33 h of Kaggle CPU time (see A6) |
 | A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | Optional, deferred (needs A2 cubes + E-OBS weather) |
 | A8 | Cloud mask training on CloudSEN12 (Table 1) | A | 3 | Optional |
 | A9 | Carbon uptake (GPP) downstream task (Fig. 10), approximate | A | 3 | Optional |
-| X1 | EarthNet2021 models and retrained Earthformer (Table 2, 4 rows) | Unassigned | 3 | Optional |
+| X1 | EarthNet2021 models and retrained Earthformer (Table 2, 4 rows) | H (Earthformer) | 3 | **Retrained Earthformer done** on OOD-t and OOD-st, matches Tables 2 and 6 (see `README.md`); the three EarthNet2021 rows are not run |
 | X2 | Weather-conditioning study, needs training (Fig. 6) | Unassigned | 3 | Optional |
 
 Phases: **0** done, **1** start now, **2** after phase 1, **3** only if time allows. Proposed targets: phase 1 by 2 January, phase 2 by 8 January, report writing 9 to 12 January.
@@ -162,7 +162,7 @@ Climatology, previous year and the local time-series models read full cubes from
 
 ## 5. Unassigned optional work
 
-- **X1:** EarthNet2021 ConvLSTM, SG-ConvLSTM and Earthformer use their own repositories and weights (`dcodrut/weather2land`, `rudolfwilliam/satellite_image_forecasting`, `amazon-science/earth-forecasting-transformer`). The retrained Earthformer is on branch `earthnet2021x` of `gaozhihan/earth-forecasting-transformer`. Not tested yet.
+- **X1:** EarthNet2021 ConvLSTM, SG-ConvLSTM and Earthformer use their own repositories and weights (`dcodrut/weather2land`, `rudolfwilliam/satellite_image_forecasting`, `amazon-science/earth-forecasting-transformer`). The retrained Earthformer is on branch `earthnet2021x` of `gaozhihan/earth-forecasting-transformer`: done (see `README.md`, task X1).
 - **X2:** Fig. 6 compares CAT, FiLM and cross-attention at early, latent and all fusion points for PredRNN and SimVP (18 combinations). `earthnet-models-pytorch` supports these through `weather_conditioning` and `weather_conditioning_loc`. The two published configs are 2 of the 18; the other 16 need training on the 80 GB training set. Time one epoch first before committing to it.
 
 ---
