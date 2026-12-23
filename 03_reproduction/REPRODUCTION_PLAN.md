@@ -25,8 +25,8 @@ Deadline: reproduction report due **12 January 2027**.
 | A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`) |
 | A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **Done** twice: on Kaggle (cubes backed up on Drive), then on Modal with settings that match the published cubes better (`modal/README.md`). The second set is the one scored |
 | A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Done** on all 238 locations with the second set of cubes: both baselines match the paper (see `README.md`) |
-| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | Scored against the first climatology (1.5 to 4.5 points below the paper). **To rerun** against the second one, with Earthformer: `a4_outperformance_colab.ipynb` |
-| A5 | Figures 3, 5, 7, 8 | A | 2 | Figs. 3, 5 and 7b **done** (`figures/`); Figs. 7a and 8 are made by the A4 notebook |
+| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | **Done** with the second climatology, Earthformer included: 11 of 12 models within 1 point of the paper, same ranking in Table 2 (see `README.md`) |
+| A5 | Figures 3, 5, 7, 8 | A | 2 | **Done** (`figures/`, see `README.md`) |
 | A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | **Done** on all 878 locations, run on Modal: within 0.01 of the paper (see `README.md`) |
 | A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | Optional, deferred (needs A2 cubes + E-OBS weather) |
 | A8 | Cloud mask training on CloudSEN12 (Table 1) | A | 3 | Optional |

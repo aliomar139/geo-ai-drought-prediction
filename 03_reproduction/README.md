@@ -54,7 +54,7 @@ Values are mean ± standard deviation over the seeds 42, 97 and 27.
 | Model | R² | RMSE | NSE | \|bias\| | Outperformance | RMSE, first 25 days | Status |
 |---|---|---|---|---|---|---|---|
 | Persistence, paper | 0.00 | 0.23 | -1.28 | 0.17 | 21.8% | 0.09 | |
-| Persistence, ours | 0.0000 | 0.2265 | -1.2755 | 0.1683 | 21.0% (first climatology) | 0.0875 | Done |
+| Persistence, ours | 0.0000 | 0.2265 | -1.2755 | 0.1683 | 21.5% | 0.0875 | Done |
 | Climatology, paper | 0.58 | 0.18 | -0.34 | 0.13 | | 0.16 | |
 | Climatology, ours | 0.5824 | 0.1809 | -0.3441 | 0.1327 | | 0.1570 | Done |
 | Previous year, paper | 0.56 | 0.20 | -0.40 | 0.14 | 19.3% | 0.18 | |
@@ -173,42 +173,46 @@ The Earthformer of the paper's "this study" block is not in `model_weights.zip`.
 
 ### Outperformance of climatology, OOD-t (paper: Tables 2 and 4, Fig. 9), task A4
 
-> The values in this section use the first climatology of task A3. They are to be recomputed with the second one, which matches the paper. A preliminary check gives 67.1% for Contextformer-6M (paper: 66.8%), so most of the gap below should close.
-
-Share of samples (a location and land cover pair, 729 in total) where a model beats climatology on at least 3 of the 4 metrics by more than the authors' thresholds.
+Share of samples (a location and land cover pair, 729 in total) where a model beats climatology on at least 3 of the 4 metrics by more than the authors' thresholds. Climatology is the second version of task A3.
 
 | Model | Seeds | Paper | Ours | Difference (points) |
 |---|---|---|---|---|
-| Contextformer-6M | 3 | 66.8% ± 0.3 | 63.8% ± 0.8 | -3.0 |
-| Contextformer-16M | 3 | 67.3% | 63.7% ± 0.7 | -3.6 |
-| PredRNN | 3 | 64.7% ± 1.2 | 63.2% ± 2.0 | -1.5 |
-| SimVP | 3 | 64.1% ± 1.0 | 61.0% ± 0.7 | -3.1 |
-| ConvLSTM | 3 | 53.1% ± 1.2 | 51.3% ± 1.0 | -1.8 |
-| Ablation: w/ last pixel V̂0 | 1 | 65.1% | 62.7% | -2.4 |
-| Ablation: PVT encoder | 1 | 62.3% | 59.8% | -2.5 |
-| Ablation: w/ cloud mask token | 1 | 61.8% | 59.3% | -2.5 |
-| Ablation: w/ learned V̂0 | 1 | 60.6% | 56.1% | -4.5 |
-| Ablation: MLP vision encoder | 1 | 58.3% | 55.8% | -2.5 |
-| Ablation: PVT encoder (frozen) | 1 | 46.1% | 43.1% | -3.0 |
+| Contextformer-6M | 3 | 66.8% ± 0.3 | 67.1% ± 0.6 | +0.3 |
+| Contextformer-16M | 3 | 67.3% | 66.7% ± 0.4 | -0.6 |
+| PredRNN | 3 | 64.7% ± 1.2 | 64.7% ± 1.7 | 0.0 |
+| SimVP | 3 | 64.1% ± 1.0 | 63.8% ± 0.3 | -0.3 |
+| Earthformer (retrained) | 1 | 56.5% | 55.6% | -0.9 |
+| ConvLSTM | 3 | 53.1% ± 1.2 | 52.3% ± 1.2 | -0.8 |
+| Ablation: w/ last pixel V̂0 | 1 | 65.1% | 66.0% | +0.9 |
+| Ablation: PVT encoder | 1 | 62.3% | 62.6% | +0.3 |
+| Ablation: w/ cloud mask token | 1 | 61.8% | 62.1% | +0.3 |
+| Ablation: w/ learned V̂0 | 1 | 60.6% | 57.9% | -2.7 |
+| Ablation: MLP vision encoder | 1 | 58.3% | 58.4% | +0.1 |
+| Ablation: PVT encoder (frozen) | 1 | 46.1% | 45.1% | -1.0 |
 
-- **Gap:** every model scores 1.5 to 4.5 points below the paper, while the models' own metrics match it. The likely source is what they are compared with: our climatology comes from rebuilt cubes and has a better NSE than the paper's (-0.25 against -0.34), which makes it harder to beat. We have not tested this; it would need the authors' original cubes.
-- **Ranking:** the order of the four models of Table 2 is the same as in the paper. Contextformer's lead over PredRNN is 0.6 points here (2.1 in the paper), less than the spread between PredRNN's seeds. Contextformer-6M and 16M are level here, where the paper has 16M ahead by 0.5 points.
-- **Fig. 9:** varying one threshold at a time from 0 to 0.1 leaves the order of the four models unchanged at all 84 settings, apart from one tie between Contextformer and PredRNN (|bias| threshold 0.02). The paper's figure also shows Earthformer, which is not included here yet; its OOD-t score folder is on Drive since task X1.
+- **Match:** 11 of the 12 models are within 1 point of the paper. The exception is the ablation with learned V̂0 (-2.7), which we cannot explain.
+- **Effect of the cubes:** against the first climatology of task A3, the same scores gave 1.5 to 4.5 points less than the paper. The builder settings of the rebuilt cubes explain most of that gap.
+- **Ranking:** the order of the five models of Table 2 is the same as in the paper. Contextformer-6M and 16M are level within the spread of the seeds; the paper has 16M ahead by 0.5 points.
+- **Fig. 9:** varying one threshold at a time from 0 to 0.1 keeps Contextformer first, PredRNN second and SimVP third at all 84 settings. Earthformer and ConvLSTM swap places at 26 of them, at strict RMSE and |bias| thresholds.
 
 ![Outperformance against climatology for a range of thresholds](figures/fig9_outperformance.png)
 
-- **Run:** 23 December 2026, Google Colab CPU, with [a4_outperformance_colab.ipynb](a4_outperformance_colab.ipynb), [local/run_outperformance.py](local/run_outperformance.py) and [figures/fig9_outperformance.py](figures/fig9_outperformance.py). The scores come from the authors' `summarize_scores`, unchanged. Four runs repeated on a laptop gave the same values. Per-seed values are in [results/outperformance_oodt.csv](results/outperformance_oodt.csv).
+- **Run:** 23 December 2026, Google Colab CPU, with [a4_outperformance_colab.ipynb](a4_outperformance_colab.ipynb), [local/run_outperformance.py](local/run_outperformance.py) and [figures/fig9_outperformance.py](figures/fig9_outperformance.py). The scores come from the authors' `summarize_scores`, unchanged. Two runs repeated on a laptop gave the same values. Per-seed values are in [results/outperformance_oodt.csv](results/outperformance_oodt.csv).
 
-### Figures 3, 5 and 7b, task A5
+### Figures 3, 5, 7 and 8, task A5
 
 - **Fig. 3** ([figures/fig3_oradea.py](figures/fig3_oradea.py)): the cube is `MJJ21/minicube_226_34TET_46.98_21.74`. Its dates and cloudy gaps are those of the paper's figure, and the values of the single pixel read the same. Our prediction (Contextformer-6M, seed 42) starts to fall about one to two weeks earlier than the one in the paper; the paper does not say which seed it shows.
 - **Fig. 5** ([figures/fig5_fig7b_skill.py](figures/fig5_fig7b_skill.py)): as in the paper, R² is lowest for July to September, and 2022 is mostly better than 2021 except in autumn. We draw box plots, the paper letter-value plots.
 - **Fig. 7b** (same script): errors are similar for all landforms, as in the paper. The longer tail of large errors that the paper reports for flat terrain is not clear in ours.
-- **Figs. 7a and 8** (maps): made in the last step of [a4_outperformance_colab.ipynb](a4_outperformance_colab.ipynb).
+- **Fig. 7a** ([figures/fig7a_fig8_maps.py](figures/fig7a_fig8_maps.py)): R² of Contextformer-6M (seed 42) per location on OOD-t and OOD-st. As in the paper, northern France and the Balkans do well (median 0.71 and 0.65; all locations: 0.61), and Poland and the Alps do worse (0.51 and 0.48).
+- **Fig. 8** (same script): PredRNN (seed 42) per land cover. Cropland is predicted best (median R² 0.65) and forest worst (0.56).
+- The maps come from the last step of [a4_outperformance_colab.ipynb](a4_outperformance_colab.ipynb); their data are in `figures/location_means_seed42.csv`.
 
 ![One cube near Oradea: target, prediction and difference](figures/fig3_oradea.png)
 ![R² per season and land cover](figures/fig5_season_landcover.png)
 ![RMSE per landform](figures/fig7b_landform.png)
+![R² of Contextformer-6M per location](figures/fig7a_map.png)
+![R² of PredRNN per location and land cover](figures/fig8_landcover_maps.png)
 
 ### Gaps to the paper
 

@@ -23,7 +23,6 @@ contextformer6M,rmse_0_5,0.079649,0.082520,0.086167,0.082779,0.003267
 contextformer6M,rmse_5_10,0.121519,0.120228,0.125617,0.122455,0.002814
 contextformer6M,rmse_10_15,0.145549,0.142963,0.144640,0.144384,0.001312
 contextformer6M,rmse_15_20,0.156760,0.155678,0.153683,0.155374,0.001561
-contextformer6M,gain_outperform,0.631001,0.646091,0.636488,0.637860,0.007638
 noweather,nse,-0.205641,-0.114088,-0.215554,-0.178428,0.055940
 noweather,rmse,0.164001,0.155609,0.163433,0.161014,0.004690
 noweather,R2,0.561203,0.561161,0.566772,0.563045,0.003227
@@ -72,7 +71,6 @@ persistence,rmse_0_5,,,,0.087469,
 persistence,rmse_5_10,,,,0.164536,
 persistence,rmse_10_15,,,,0.242345,
 persistence,rmse_15_20,,,,0.286808,
-persistence,gain_outperform,,,,0.209877,
 contextformer_contextformer16M,nse,0.087584,0.102839,0.074901,0.088441,0.013989
 contextformer_contextformer16M,rmse,0.141613,0.140090,0.142499,0.141401,0.001219
 contextformer_contextformer16M,R2,0.604666,0.613198,0.619413,0.612426,0.007404
@@ -97,7 +95,6 @@ contextformer_contextformer16M,rmse_0_5,0.083955,0.083131,0.090496,0.085861,0.00
 contextformer_contextformer16M,rmse_5_10,0.120150,0.123911,0.126079,0.123380,0.003000
 contextformer_contextformer16M,rmse_10_15,0.144790,0.144704,0.142849,0.144115,0.001097
 contextformer_contextformer16M,rmse_15_20,0.157499,0.150469,0.153064,0.153677,0.003555
-contextformer_contextformer16M,gain_outperform,0.636488,0.644719,0.631001,0.637403,0.006904
 contextformer_last_vhat0,nse,0.063057,,,0.063057,
 contextformer_last_vhat0,rmse,0.144579,,,0.144579,
 contextformer_last_vhat0,R2,0.616643,,,0.616643,
@@ -122,7 +119,6 @@ contextformer_last_vhat0,rmse_0_5,0.078699,,,0.078699,
 contextformer_last_vhat0,rmse_5_10,0.123004,,,0.123004,
 contextformer_last_vhat0,rmse_10_15,0.151859,,,0.151859,
 contextformer_last_vhat0,rmse_15_20,0.160941,,,0.160941,
-contextformer_last_vhat0,gain_outperform,0.626886,,,0.626886,
 contextformer_learned_vhat0,nse,-0.107319,,,-0.107319,
 contextformer_learned_vhat0,rmse,0.156692,,,0.156692,
 contextformer_learned_vhat0,R2,0.624717,,,0.624717,
@@ -147,7 +143,6 @@ contextformer_learned_vhat0,rmse_0_5,0.107764,,,0.107764,
 contextformer_learned_vhat0,rmse_5_10,0.143148,,,0.143148,
 contextformer_learned_vhat0,rmse_10_15,0.156019,,,0.156019,
 contextformer_learned_vhat0,rmse_15_20,0.161294,,,0.161294,
-contextformer_learned_vhat0,gain_outperform,0.561043,,,0.561043,
 contextformer_mask_clouds,nse,-0.012824,,,-0.012824,
 contextformer_mask_clouds,rmse,0.149482,,,0.149482,
 contextformer_mask_clouds,R2,0.608013,,,0.608013,
@@ -172,7 +167,6 @@ contextformer_mask_clouds,rmse_0_5,0.103897,,,0.103897,
 contextformer_mask_clouds,rmse_5_10,0.136276,,,0.136276,
 contextformer_mask_clouds,rmse_10_15,0.149888,,,0.149888,
 contextformer_mask_clouds,rmse_15_20,0.153992,,,0.153992,
-contextformer_mask_clouds,gain_outperform,0.592593,,,0.592593,
 contextformer_mlp_vision_enc,nse,-0.022491,,,-0.022491,
 contextformer_mlp_vision_enc,rmse,0.150190,,,0.150190,
 contextformer_mlp_vision_enc,R2,0.578738,,,0.578738,
@@ -197,7 +191,6 @@ contextformer_mlp_vision_enc,rmse_0_5,0.101220,,,0.101220,
 contextformer_mlp_vision_enc,rmse_5_10,0.132748,,,0.132748,
 contextformer_mlp_vision_enc,rmse_10_15,0.149219,,,0.149219,
 contextformer_mlp_vision_enc,rmse_15_20,0.160889,,,0.160889,
-contextformer_mlp_vision_enc,gain_outperform,0.558299,,,0.558299,
 contextformer_pvt_vision_enc,nse,-0.048331,,,-0.048331,
 contextformer_pvt_vision_enc,rmse,0.151335,,,0.151335,
 contextformer_pvt_vision_enc,R2,0.619648,,,0.619648,
@@ -222,7 +215,6 @@ contextformer_pvt_vision_enc,rmse_0_5,0.106542,,,0.106542,
 contextformer_pvt_vision_enc,rmse_5_10,0.133807,,,0.133807,
 contextformer_pvt_vision_enc,rmse_10_15,0.150212,,,0.150212,
 contextformer_pvt_vision_enc,rmse_15_20,0.157901,,,0.157901,
-contextformer_pvt_vision_enc,gain_outperform,0.598080,,,0.598080,
 contextformer_pvt_vision_frozen,nse,-0.307219,,,-0.307219,
 contextformer_pvt_vision_frozen,rmse,0.171273,,,0.171273,
 contextformer_pvt_vision_frozen,R2,0.565402,,,0.565402,
@@ -247,7 +239,6 @@ contextformer_pvt_vision_frozen,rmse_0_5,0.143898,,,0.143898,
 contextformer_pvt_vision_frozen,rmse_5_10,0.157452,,,0.157452,
 contextformer_pvt_vision_frozen,rmse_10_15,0.160991,,,0.160991,
 contextformer_pvt_vision_frozen,rmse_15_20,0.168010,,,0.168010,
-contextformer_pvt_vision_frozen,gain_outperform,0.430727,,,0.430727,
 contextformer_spatialshuffle,nse,-0.676017,,,-0.676017,
 contextformer_spatialshuffle,rmse,0.195107,,,0.195107,
 contextformer_spatialshuffle,R2,0.507708,,,0.507708,
@@ -296,7 +287,6 @@ convlstm_convlstm1M,rmse_0_5,0.110962,0.103359,0.104803,0.106374,0.004038
 convlstm_convlstm1M,rmse_5_10,0.150104,0.141321,0.142037,0.144487,0.004877
 convlstm_convlstm1M,rmse_10_15,0.168553,0.162151,0.161362,0.164022,0.003944
 convlstm_convlstm1M,rmse_15_20,0.173122,0.173057,0.173138,0.173106,0.000043
-convlstm_convlstm1M,gain_outperform,0.503429,0.511660,0.524005,0.513032,0.010356
 convlstm_noweather,nse,-0.808553,-0.767060,-0.747997,-0.774536,0.030963
 convlstm_noweather,rmse,0.202087,0.199760,0.199652,0.200500,0.001376
 convlstm_noweather,R2,0.378839,0.398802,0.408068,0.395236,0.014938
@@ -537,7 +527,6 @@ predrnn_predrnn1M,rmse_0_5,0.102441,0.106017,0.103668,0.104042,0.001817
 predrnn_predrnn1M,rmse_5_10,0.129978,0.132323,0.134791,0.132364,0.002407
 predrnn_predrnn1M,rmse_10_15,0.145880,0.142240,0.146811,0.144977,0.002416
 predrnn_predrnn1M,rmse_15_20,0.153870,0.149250,0.147521,0.150214,0.003283
-predrnn_predrnn1M,gain_outperform,0.615912,0.625514,0.654321,0.631916,0.019989
 predrnn_spatialshuffle,nse,-0.927772,,,-0.927772,
 predrnn_spatialshuffle,rmse,0.221798,,,0.221798,
 predrnn_spatialshuffle,R2,0.448284,,,0.448284,
@@ -610,7 +599,6 @@ simvp_simvp6M,rmse_0_5,0.103692,0.104409,0.106489,0.104863,0.001453
 simvp_simvp6M,rmse_5_10,0.131053,0.135018,0.132163,0.132745,0.002046
 simvp_simvp6M,rmse_10_15,0.140558,0.145717,0.142572,0.142949,0.002600
 simvp_simvp6M,rmse_15_20,0.151515,0.148554,0.153757,0.151275,0.002610
-simvp_simvp6M,gain_outperform,0.603567,0.610425,0.617284,0.610425,0.006859
 simvp_spatialshuffle,nse,-0.919930,,,-0.919930,
 simvp_spatialshuffle,rmse,0.224049,,,0.224049,
 simvp_spatialshuffle,R2,0.486390,,,0.486390,
@@ -708,3 +696,16 @@ previousyear,rmse_5_10,,,,0.181281,
 previousyear,rmse_10_15,,,,0.176647,
 previousyear,rmse_15_20,,,,0.182156,
 previousyear,gain_outperform,,,,0.193416,
+contextformer6M,gain_outperform,0.669410,0.677641,0.665295,0.670782,0.006286
+contextformer_contextformer16M,gain_outperform,0.669410,0.668038,0.662551,0.666667,0.003629
+contextformer_last_vhat0,gain_outperform,0.659808,,,0.659808,
+contextformer_learned_vhat0,gain_outperform,0.578875,,,0.578875,
+contextformer_mask_clouds,gain_outperform,0.621399,,,0.621399,
+contextformer_mlp_vision_enc,gain_outperform,0.584362,,,0.584362,
+contextformer_pvt_vision_enc,gain_outperform,0.625514,,,0.625514,
+contextformer_pvt_vision_frozen,gain_outperform,0.451303,,,0.451303,
+convlstm_convlstm1M,gain_outperform,0.519890,0.513032,0.536351,0.523091,0.011985
+earthformer_retrained,gain_outperform,,,,0.555556,
+persistence,gain_outperform,,,,0.215364,
+predrnn_predrnn1M,gain_outperform,0.640604,0.633745,0.665295,0.646548,0.016594
+simvp_simvp6M,gain_outperform,0.640604,0.639232,0.635117,0.638317,0.002856
