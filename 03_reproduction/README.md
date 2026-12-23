@@ -123,10 +123,14 @@ Most values agree with the paper to its two decimals. Where they do not:
 | Table | Run | Paper | Ours | Note |
 |---|---|---|---|---|
 | 3 | Contextformer, shuffled pixels, R² | 0.55 | 0.51 | The published config `contextformer/spatialshuffle` also sets `use_weather: False` and `predict_delta_max: True`, so it is not the 6M model with only the pixels shuffled. Run as published. |
-| 3 | Next-frame UNet, shuffled pixels, R² | 0.48 | 0.42 | The unshuffled next-frame UNet matches (0.51). Not investigated further. |
+| 3 | Next-frame UNet, shuffled pixels, R² | 0.48 | 0.42 | The unshuffled next-frame UNet matches (0.51), and the published shuffle config differs from it only by `spatial_shuffle: True`. Unexplained; see the note on shuffling below. |
 | 4 | With cloud mask token, RMSE | 0.16 | 0.15 | R² matches. |
 | 4 | With last-pixel V̂0, RMSE | 0.15 | 0.14 | R² matches. |
 | 2 | PredRNN R² / SimVP \|bias\| | 0.62 / 0.09 | 0.616 / 0.095 | Gaps of 0.004 and 0.005, at the edge of the paper's rounding. |
+
+**How the shuffle works.** In `earthnet-models-pytorch` the shuffled models permute pixels across the whole batch (`torch.randperm(B*H*W)`), so each pixel's neighbours come from all minicubes in the batch, not only its own. The permutation is drawn anew for every batch and `test.py` sets no random seed. A shuffled model's scores therefore depend on the test batch size and change slightly from run to run. We used the published test batch size (8). The models were trained with larger batches (24 for the next-frame UNet, 16 for Contextformer, 64 for the next-cuboid UNet), so the mix of pixels seen at test time differs from training. This may contribute to the gaps above; we have not tested it.
+
+**The shuffled PredRNN and SimVP are larger models.** Their published shuffle configs also change the architecture: PredRNN uses 4 layers with 5 × 5 filters (2 layers with 3 × 3 in `predrnn1M`) and SimVP 128 hidden channels with depth 4 (64 and 2 in `simvp6M`). Their shuffled R² still matches the paper.
 
 ## How to run
 
