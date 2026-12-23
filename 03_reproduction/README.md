@@ -185,7 +185,7 @@ The Earthformer of the paper's "this study" block is not in `model_weights.zip`.
 
 Mean ± standard deviation over the seeds 42, 97 and 27; climatology and Earthformer are single runs.
 
-- **Match:** every value agrees with the paper to its two decimals except ConvLSTM, which scores better than the paper on both splits (see the gaps below) and so comes level with SimVP instead of behind it. As in the paper, Contextformer and PredRNN are first, Earthformer is last, and on OOD-st climatology has a higher R² than every model except those two.
+- **Match:** every value agrees with the paper to its two decimals, with two exceptions. Climatology on OOD-s has R² 0.494 against 0.50, a gap of 0.006. ConvLSTM scores better than the paper on both splits (see the gaps below) and so comes level with SimVP instead of behind it. As in the paper, Contextformer and PredRNN are first, Earthformer is last, and on OOD-st climatology has a higher R² than every model except those two.
 - **Run:** second pod (see above), with [runpod/h6.sh](runpod/h6.sh) and the run list [runpod/runs_h6.txt](runpod/runs_h6.txt). On OOD-st, inference took 11 to 15 minutes per run and scoring 8 to 10 minutes, overlapped with the next run. On OOD-s the predictions of two runs do not fit next to the data on the 60 GB disk, so the runs went one at a time: inference 12 to 19 minutes and scoring 6 to 9 minutes per run.
 - **Score folders:** only the OOD-st folder of PredRNN seed 42 is kept (in the shared Drive folder, for Fig. 8). Per-season and per-land-cover values of every run are in [results/summary_oods.csv](results/summary_oods.csv) and [results/summary_oodst.csv](results/summary_oodst.csv).
 
