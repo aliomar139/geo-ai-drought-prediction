@@ -133,7 +133,7 @@ Seed 42 only, as in the paper.
 | Contextformer-6M (3 seeds) | 0.62 | 0.62 ± 0.00 | 0.14 | 0.14 ± 0.00 |
 | Contextformer-16M (3 seeds) | 0.61 | 0.61 ± 0.01 | 0.14 | 0.14 ± 0.00 |
 
-Ablations: seed 42 only. The outperformance column of the paper's Table 4 needs the climatology scores (task A4).
+Ablations: seed 42 only. The outperformance column of the paper's Table 4 is in the section on task A4 below.
 
 ### Unseen places (paper: Table 5), task H5
 
@@ -143,6 +143,32 @@ Ablations: seed 42 only. The outperformance column of the paper's Table 4 needs 
 
 Mean ± standard deviation over the seeds 42, 97 and 27. OOD-st has 7,024 minicubes and OOD-s 10,536; one run took 9 minutes on OOD-st and 14 minutes on OOD-s. Per-season and per-land-cover values are in [results/summary_oodst.csv](results/summary_oodst.csv) and [results/summary_oods.csv](results/summary_oods.csv).
 
+
+### Outperformance of climatology, OOD-t (paper: Tables 2 and 4, Fig. 9), task A4
+
+Share of samples (a location and land cover pair, 729 in total) where a model beats climatology on at least 3 of the 4 metrics by more than the authors' thresholds.
+
+| Model | Seeds | Paper | Ours | Difference (points) |
+|---|---|---|---|---|
+| Contextformer-6M | 3 | 66.8% ± 0.3 | 63.8% ± 0.8 | -3.0 |
+| Contextformer-16M | 3 | 67.3% | 63.7% ± 0.7 | -3.6 |
+| PredRNN | 3 | 64.7% ± 1.2 | 63.2% ± 2.0 | -1.5 |
+| SimVP | 3 | 64.1% ± 1.0 | 61.0% ± 0.7 | -3.1 |
+| ConvLSTM | 3 | 53.1% ± 1.2 | 51.3% ± 1.0 | -1.8 |
+| Ablation: w/ last pixel V̂0 | 1 | 65.1% | 62.7% | -2.4 |
+| Ablation: PVT encoder | 1 | 62.3% | 59.8% | -2.5 |
+| Ablation: w/ cloud mask token | 1 | 61.8% | 59.3% | -2.5 |
+| Ablation: w/ learned V̂0 | 1 | 60.6% | 56.1% | -4.5 |
+| Ablation: MLP vision encoder | 1 | 58.3% | 55.8% | -2.5 |
+| Ablation: PVT encoder (frozen) | 1 | 46.1% | 43.1% | -3.0 |
+
+- **Gap:** every model scores 1.5 to 4.5 points below the paper, while the models' own metrics match it. The likely source is what they are compared with: our climatology comes from rebuilt cubes and has a better NSE than the paper's (-0.25 against -0.34), which makes it harder to beat. We have not tested this; it would need the authors' original cubes.
+- **Ranking:** the order of the four models of Table 2 is the same as in the paper. Contextformer's lead over PredRNN is 0.6 points here (2.1 in the paper), less than the spread between PredRNN's seeds. Contextformer-6M and 16M are level here, where the paper has 16M ahead by 0.5 points.
+- **Fig. 9:** varying one threshold at a time from 0 to 0.1 leaves the order of the four models unchanged at all 84 settings, apart from one tie between Contextformer and PredRNN (|bias| threshold 0.02). The paper's figure also shows Earthformer, which we have not run.
+
+![Outperformance against climatology for a range of thresholds](figures/fig9_outperformance.png)
+
+- **Run:** 23 December 2026, Google Colab CPU, with [a4_outperformance_colab.ipynb](a4_outperformance_colab.ipynb), [local/run_outperformance.py](local/run_outperformance.py) and [figures/fig9_outperformance.py](figures/fig9_outperformance.py). The scores come from the authors' `summarize_scores`, unchanged. Four runs repeated on a laptop gave the same values. Per-seed values are in [results/outperformance_oodt.csv](results/outperformance_oodt.csv).
 
 ### Gaps to the paper
 
@@ -212,6 +238,5 @@ Results go to `out/scores/<model>_<variant>_seed<seed>/<split>/`, with one line 
 
 ## Not covered
 
-- **Outperformance score** (66.8% in the paper): it compares each model with the climatology baseline. The authors' `model_pixelwise/climatology.py` reads full time-series minicubes from a folder `iidx`, which is not part of the public dataset. Track A rebuilt these cubes and scored climatology (tasks A2, A3); the score for Contextformer follows in task A4.
 - **Other models on OOD-s and OOD-st** (supplement Table 6, task H6, optional), the EarthNet2021 models and the retrained Earthformer of Table 2 (task X1), and the weather-conditioning study of Fig. 6 (task X2).
 - **Training from scratch:** the paper trains for 100 epochs with batch size 32 on two A100 GPUs.
