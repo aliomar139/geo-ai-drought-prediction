@@ -4,7 +4,7 @@ This folder reproduces the Contextformer row of Table 2 in Benson et al. (CVPR 2
 The authors' pretrained models are run on the main test set, OOD-t (1,904 minicubes, same locations as validation, years 2021–2022),
 and scored with the authors' own scoring code.
 
-The section [Other published models](#other-published-models-track-h) adds every other checkpoint the authors published (Table 2, Table 3, Table 4 and Fig. 4), run on a RunPod GPU pod with the scripts in [runpod/](runpod/).
+The section [Other published models](#other-published-models-track-h) adds every other checkpoint the authors published (Table 2, Table 3, Table 4 and Fig. 4) and the Contextformer on the two other test sets (Table 5), run on a RunPod GPU pod with the scripts in [runpod/](runpod/).
 
 - **Notebook:** [greenearthnet_oodt_reproduction.ipynb](greenearthnet_oodt_reproduction.ipynb)
   ([open in Colab](https://colab.research.google.com/github/aliomar139/geo-ai-drought-prediction/blob/main/03_reproduction/greenearthnet_oodt_reproduction.ipynb))
@@ -51,11 +51,11 @@ Values are mean ± standard deviation over the seeds 42, 97 and 27.
 
 ## Other published models (track H)
 
-Tasks H1 to H4 of [REPRODUCTION_PLAN.md](REPRODUCTION_PLAN.md): every other checkpoint in the authors' `model_weights.zip`, run on OOD-t and scored with the same code as above.
+Tasks H1 to H5 of [REPRODUCTION_PLAN.md](REPRODUCTION_PLAN.md): every other checkpoint in the authors' `model_weights.zip`, run on OOD-t and scored with the same code as above, and Contextformer-6M on OOD-s and OOD-st.
 
-- **Run:** 23 December 2026, RunPod pod with an NVIDIA RTX 3090 (24 GB), 27 CPU cores and Ubuntu 24.04, using the scripts in [runpod/](runpod/). The 43 runs took 1 h 25 min: inference 115 s per run (median, range 85 to 222 s) and scoring 82 s (median), with the scoring of one run overlapping the inference of the next. Every run is listed with its times in [runpod/runs.log](runpod/runs.log).
+- **Run:** 23 December 2026, RunPod pod with an NVIDIA RTX 3090 (24 GB), 27 CPU cores and Ubuntu 24.04, using the scripts in [runpod/](runpod/). The 43 runs took 1 h 25 min: inference 115 s per run (median, range 85 to 222 s) and scoring 82 s (median), with the scoring of one run overlapping the inference of the next. The six Table 5 runs followed (09:00 to 09:40 UTC including downloads). Every run is listed with its times in [runpod/runs.log](runpod/runs.log).
 - **Contextformer reruns:** the six Contextformer runs of the notebook (with and without weather) were run again on the pod to keep their per-pixel scores. Their metrics agree with the notebook runs to within 0.0001 on R², RMSE, NSE, \|bias\| and RMSE over the first 25 days, so the result files above are not duplicated.
-- **Per-pixel scores:** the score folders of the 21 runs in Tables 2 and 4 are in the shared Drive folder `greenearthnet-repro/scores/<model>_<variant>_seed<seed>/ood-t_chopped/` for task A4. The Contextformer-6M seed 42 predictions for the three OOD-t locations nearest to Oradea (Fig. 3) are in `greenearthnet-repro/preds/` for task A5.
+- **Per-pixel scores:** the score folders of the 21 runs in Tables 2 and 4 are in the shared Drive folder `greenearthnet-repro/scores/<model>_<variant>_seed<seed>/ood-t_chopped/` for task A4. The Contextformer-6M seed 42 predictions for the three OOD-t locations nearest to Oradea (Fig. 3) are in `greenearthnet-repro/preds/` for task A5, and the OOD-st score folder of Contextformer-6M seed 42 (Fig. 7) is under `greenearthnet-repro/scores/contextformer_contextformer6M_seed42/ood-st_chopped/`. The other score folders were not kept: the shared Drive has no room for them, and any run can be repeated with the scripts in [runpod/](runpod/) in about 3 minutes.
 
 ### Video-prediction baselines, OOD-t (paper: Table 2), task H1
 
@@ -106,6 +106,15 @@ Seed 42 only, as in the paper.
 | Contextformer-16M (3 seeds) | 0.61 | 0.61 ± 0.01 | 0.14 | 0.14 ± 0.00 |
 
 Ablations: seed 42 only. The outperformance column of the paper's Table 4 needs the climatology scores (task A4).
+
+### Unseen places (paper: Table 5), task H5
+
+| Model | Paper OOD-s R² | Ours | Paper OOD-s RMSE | Ours | Paper OOD-st R² | Ours | Paper OOD-st RMSE | Ours |
+|---|---|---|---|---|---|---|---|---|
+| Contextformer-6M | 0.54 | 0.542 ± 0.002 | 0.15 | 0.152 ± 0.002 | 0.58 | 0.581 ± 0.003 | 0.14 | 0.144 ± 0.001 |
+
+Mean ± standard deviation over the seeds 42, 97 and 27. OOD-st has 7,024 minicubes and OOD-s 10,536; one run took 9 minutes on OOD-st and 14 minutes on OOD-s. Per-season and per-land-cover values are in [results/summary_oodst.csv](results/summary_oodst.csv) and [results/summary_oods.csv](results/summary_oods.csv).
+
 
 ### Gaps to the paper
 
@@ -171,6 +180,5 @@ Results go to `out/scores/<model>_<variant>_seed<seed>/<split>/`, with one line 
 ## Not covered
 
 - **Outperformance score** (66.8% in the paper): it compares each model with the climatology baseline. The authors' `model_pixelwise/climatology.py` reads full time-series minicubes from a folder `iidx`, which is not part of the public dataset.
-- **Other test sets** (OOD-s, OOD-st, Table 5): task H5, running on the pod.
 - **Other models on OOD-s and OOD-st** (supplement Table 6, task H6, optional), the EarthNet2021 models and the retrained Earthformer of Table 2 (task X1), and the weather-conditioning study of Fig. 6 (task X2).
 - **Training from scratch:** the paper trains for 100 epochs with batch size 32 on two A100 GPUs.
