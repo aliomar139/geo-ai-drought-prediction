@@ -1,6 +1,6 @@
 # GeoAI drought prediction: agent entry
 
-Course project (AI4EO, GeoAI in Agriculture). We study and reproduce one paper: Benson et al., *Multi-modal Learning for Geospatial Vegetation Forecasting* (GreenEarthNet / Contextformer, CVPR 2024). Team: Ali and Hadi. Stages, deadlines and status: [CONTEXT.md](CONTEXT.md).
+Course project (AI4EO, GeoAI in Agriculture). We study and reproduce one paper: Benson et al., *Multi-modal Learning for Geospatial Vegetation Forecasting* (GreenEarthNet / Contextformer, CVPR 2024). Team: Ali, Hadi and Abdallah. Stages, deadlines and status: [CONTEXT.md](CONTEXT.md).
 
 ## Where things live
 

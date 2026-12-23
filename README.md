@@ -1,6 +1,6 @@
 # GeoAI drought prediction
 
-A course project by Ali and Hadi (AI4EO, GeoAI in Agriculture). We picked one recent paper on forecasting vegetation from satellite images and weather, and checked whether its results hold up when someone else runs them.
+A course project by Ali, Hadi and Abdallah (AI4EO, GeoAI in Agriculture). We picked one recent paper on forecasting vegetation from satellite images and weather, and checked whether its results hold up when someone else runs them.
 
 **The paper:** Benson et al., *Multi-modal learning for geospatial vegetation forecasting*, CVPR 2024. Its model, Contextformer, looks at 50 days of satellite images plus the weather and predicts how green each 20 m patch of land will be over the next 100 days. [Read it on arXiv](https://arxiv.org/abs/2303.16198) or see the [authors' code](https://github.com/vitusbenson/greenearthnet).
 
