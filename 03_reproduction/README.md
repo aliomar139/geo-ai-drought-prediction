@@ -199,6 +199,17 @@ Share of samples (a location and land cover pair, 729 in total) where a model be
 
 - **Run:** 23 December 2026, Google Colab CPU, with [a4_outperformance_colab.ipynb](a4_outperformance_colab.ipynb), [local/run_outperformance.py](local/run_outperformance.py) and [figures/fig9_outperformance.py](figures/fig9_outperformance.py). The scores come from the authors' `summarize_scores`, unchanged. Four runs repeated on a laptop gave the same values. Per-seed values are in [results/outperformance_oodt.csv](results/outperformance_oodt.csv).
 
+### Figures 3, 5 and 7b, task A5
+
+- **Fig. 3** ([figures/fig3_oradea.py](figures/fig3_oradea.py)): the cube is `MJJ21/minicube_226_34TET_46.98_21.74`. Its dates and cloudy gaps are those of the paper's figure, and the values of the single pixel read the same. Our prediction (Contextformer-6M, seed 42) starts to fall about one to two weeks earlier than the one in the paper; the paper does not say which seed it shows.
+- **Fig. 5** ([figures/fig5_fig7b_skill.py](figures/fig5_fig7b_skill.py)): as in the paper, R² is lowest for July to September, and 2022 is mostly better than 2021 except in autumn. We draw box plots, the paper letter-value plots.
+- **Fig. 7b** (same script): errors are similar for all landforms, as in the paper. The longer tail of large errors that the paper reports for flat terrain is not clear in ours.
+- **Figs. 7a and 8** (maps): made in the last step of [a4_outperformance_colab.ipynb](a4_outperformance_colab.ipynb).
+
+![One cube near Oradea: target, prediction and difference](figures/fig3_oradea.png)
+![R² per season and land cover](figures/fig5_season_landcover.png)
+![RMSE per landform](figures/fig7b_landform.png)
+
 ### Gaps to the paper
 
 Most values agree with the paper to its two decimals. Where they do not:
