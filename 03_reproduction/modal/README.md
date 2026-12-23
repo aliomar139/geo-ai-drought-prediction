@@ -39,3 +39,9 @@ Test on 4 published cubes, share of pixels that are usable in both or in neither
 - `a8_cloudmask.py`, then `a8_table1.py`: the published cloud mask on CloudSEN12.
 
 The commands are at the top of each script; results and checks are in [../README.md](../README.md).
+
+## EarthNet2021 models and carbon uptake (tasks X1 and A9)
+
+- `x1_earthformer_en21.py`: the original Earthformer. It downloads the weights from the Internet Archive (243 MB, slow, resumes if interrupted) and checks them.
+- `x1_convlstm_en21.py`: ConvLSTM and SGED-ConvLSTM. It uses the environment of the script above.
+- `a9_carbon.py`: the Sentinel-2 cube of the Grillenburg tower for 2017 to 2021 and the PredRNN forecast. The full cube stays in the Modal volume `greenearthnet-a9`; about 10 MB comes back. `../figures/fig10_carbon.py` then makes the figure.

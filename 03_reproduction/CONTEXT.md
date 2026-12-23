@@ -16,6 +16,9 @@ Do NOT load: `../02_summary-and-talk/`, `../_archive/`, the notebook's cell outp
 2. Follow the plan's shared rules (section 2) and the task's steps.
 3. Commit the metric files to `results/`, update `README.md` and the plan's Status column.
 
+## Decided: not done
+- **X2 (Fig. 6, weather conditioning):** too expensive. 16 of its 18 models have no published weights and would need training, roughly $400 to $1,000 of GPU rental. Do not start it; the reasoning is in section 5 of the plan.
+
 ## Outputs
 - `results/<model>_<variant>_seed<seed>_<split>_metrics_en21x.csv` and `results/summary_<split>.csv`
 - `README.md`: results tables, setup, and differences from the authors' instructions
