@@ -46,3 +46,22 @@
 2026-12-23 08:12:24 done simvp_spatialshuffle_seed42 ood-t_chopped inference=85s scoring=66s (encdec_filtersize 5) | simvp_spatialshuffle_seed42 ood-t_chopped: R2=0.4864  rmse=0.2240  nse=-0.9199  biasabs=0.1633  rmse_0_5=0.1938
 2026-12-23 08:15:34 downloaded ood-st_chopped: 7024 of 7024 cubes, 22G
 2026-12-23 08:15:34 start /workspace/geo/runs_h5_one.txt ood-st_chopped on NVIDIA GeForce RTX 3090, 128 CPUs, load=10 score=14
+2026-12-23 08:25:07 done contextformer_contextformer6M_seed42 ood-st_chopped inference=371s scoring=202s | contextformer_contextformer6M_seed42 ood-st_chopped: R2=0.5837  rmse=0.1456  nse=0.0053  biasabs=0.0942  rmse_0_5=0.0838
+2026-12-23 08:25:08 end /workspace/geo/runs_h5_one.txt ood-st_chopped
+2026-12-23 08:25:08 start /workspace/geo/runs_h5_one.txt ood-st_chopped on NVIDIA GeForce RTX 3090, 128 CPUs, load=10 score=14
+2026-12-23 08:34:02 done contextformer_contextformer6M_seed97 ood-st_chopped inference=338s scoring=196s | contextformer_contextformer6M_seed97 ood-st_chopped: R2=0.5785  rmse=0.1442  nse=0.0225  biasabs=0.0929  rmse_0_5=0.0865
+2026-12-23 08:34:02 end /workspace/geo/runs_h5_one.txt ood-st_chopped
+2026-12-23 08:34:02 start /workspace/geo/runs_h5_one.txt ood-st_chopped on NVIDIA GeForce RTX 3090, 128 CPUs, load=10 score=14
+2026-12-23 08:43:00 done contextformer_contextformer6M_seed27 ood-st_chopped inference=341s scoring=197s | contextformer_contextformer6M_seed27 ood-st_chopped: R2=0.5815  rmse=0.1435  nse=0.0270  biasabs=0.0911  rmse_0_5=0.0878
+2026-12-23 08:43:01 end /workspace/geo/runs_h5_one.txt ood-st_chopped
+2026-12-23 08:58:14 downloaded ood-s_chopped: 10536 of 10536 cubes, 31G
+2026-12-23 08:58:14 start /workspace/geo/runs_h5_one.txt ood-s_chopped on NVIDIA GeForce RTX 3090, 128 CPUs, load=10 score=14
+2026-12-23 09:11:54 done contextformer_contextformer6M_seed42 ood-s_chopped inference=531s scoring=289s | contextformer_contextformer6M_seed42 ood-s_chopped: R2=0.5414  rmse=0.1539  nse=0.0066  biasabs=0.0945  rmse_0_5=0.0939
+2026-12-23 09:11:55 end /workspace/geo/runs_h5_one.txt ood-s_chopped
+2026-12-23 09:11:55 start /workspace/geo/runs_h5_one.txt ood-s_chopped on NVIDIA GeForce RTX 3090, 128 CPUs, load=10 score=14
+2026-12-23 09:25:51 done contextformer_contextformer6M_seed97 ood-s_chopped inference=513s scoring=323s | contextformer_contextformer6M_seed97 ood-s_chopped: R2=0.5442  rmse=0.1508  nse=0.0478  biasabs=0.0916  rmse_0_5=0.0928
+2026-12-23 09:25:53 end /workspace/geo/runs_h5_one.txt ood-s_chopped
+2026-12-23 09:25:53 start /workspace/geo/runs_h5_one.txt ood-s_chopped on NVIDIA GeForce RTX 3090, 128 CPUs, load=10 score=14
+2026-12-23 09:39:53 done contextformer_contextformer6M_seed27 ood-s_chopped inference=537s scoring=303s | contextformer_contextformer6M_seed27 ood-s_chopped: R2=0.5413  rmse=0.1524  nse=0.0303  biasabs=0.0929  rmse_0_5=0.0939
+2026-12-23 09:39:54 end /workspace/geo/runs_h5_one.txt ood-s_chopped
+2026-12-23 09:39:56 h5 finished

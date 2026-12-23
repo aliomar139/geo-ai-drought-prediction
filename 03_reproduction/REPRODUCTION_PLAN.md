@@ -20,7 +20,7 @@ Deadline: reproduction report due **12 January 2027**.
 | H2 | No-weather ConvLSTM, PredRNN, SimVP, 3 seeds (Fig. 4) | H | 1 | **Done** (branch `h1-h5-published-models`) |
 | H3 | Spatial-shuffle study (Table 3) | H | 1 | **Done** (branch `h1-h5-published-models`) |
 | H4 | Contextformer ablations (Table 4) | H | 1 | **Done** except outperformance (A4) (branch `h1-h5-published-models`) |
-| H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | In progress (running on RunPod) |
+| H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | **Done** (branch `h1-h5-published-models`) |
 | H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | Optional |
 | A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | To do |
 | A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | To do |
