@@ -295,19 +295,21 @@ The authors' published cloud mask (UNet on red, green, blue and near-infrared) a
 
 GPP is the carbon that plants take up. A line fitted between NDVI and the GPP measured at the Grillenburg tower (Germany) for 2017 to 2019 is used to estimate GPP later, first from observed NDVI, then from a PredRNN forecast. No code is published for this figure, so we rebuilt it from the text of supplement G.
 
-| Step | Paper | Ours |
+| Result | Paper | Ours |
 |---|---|---|
-| GPP from observed NDVI, January 2020 to April 2021, R² | 0.53 | 0.50 |
-| GPP from forecast NDVI, May to July 2021, R² | 0.21 | **-2.04** |
-| Forecast RMSE at 0–25 / 25–50 / 50–75 / 75–100 days (paper read from the plot) | 1.0 / 3.0 / 2.5 / 5.0 | 4.3 / 6.2 / 4.6 / 8.9 |
+| From observed NDVI, January 2020 to April 2021, R² | 0.53 | 0.74 |
+| From forecast NDVI, May to July 2021, R² | 0.21 | 0.07 |
+| Forecast RMSE at 0–25 / 25–50 / 50–75 / 75–100 days | 1.0 / 3.0 / 2.5 / 5.0 | 1.2 / 4.2 / 3.1 / 5.6 |
 
 ![Measured and modelled carbon uptake at Grillenburg](figures/fig10_carbon.png)
 
-- **Observed NDVI: reproduced.** The grassland outline is the one in the paper, and R² is between 0.36 and 0.61 for the other choices we tried.
-- **Forecast: not reproduced.** The curve has the shape of the paper's (peak in early June, then a fall), but the errors are much larger in every version we tried (R² -0.98 at best). An R² below 0 means that the mean of the period would be a better estimate.
-- **What we see in the data:** measured GPP falls from 14.5 to 0.9 within 10 days in mid-June 2021 and then recovers. The meadow was probably mown, which a weather-driven forecast cannot know. Even observed NDVI gives R² -0.10 on these dates.
-- **What we cannot explain:** the measured curve in the paper is smoother than ours. Averaging GPP over 31 days, tried after seeing the result, gives 0.53 for the first step but makes the forecast R² worse (-7.6).
-- **Our choices:** grassland is class 30 of ESA WorldCover 2020, NDVI is interpolated in time, GPP is `GPP_NT_VUT_REF` averaged over 5 days, and the forecast is the mean of three PredRNN seeds. All variants are in [results/fig10_carbon.csv](results/fig10_carbon.csv).
+- **Match:** the conclusion of the paper holds. The forecast is useful for the first 25 days and poor after 75, the errors follow the same pattern over time, and the forecast curve has the same shape. The exact R² values differ: ours is higher with observed NDVI and lower with the forecast.
+- **R² here is the squared correlation,** as the paper defines it. It ignores errors in level, so it flatters the forecast. With the other common definition (1 minus the error divided by the variance), the forecast scores -2.76 for us and -1.60 for the paper's own curve: worse than using the mean of the period.
+- **How we know the paper's settings:** the text does not give the GPP product or the averaging. The figure in the PDF is made of vector lines, so [figures/fig10_paper_check.py](figures/fig10_paper_check.py) reads the authors' curves. The measured one is the daytime product (`GPP_DT_VUT_REF`) averaged over the previous 30 days (correlation 0.9996), and the squared correlations of the curves are the printed 0.53 and 0.21.
+- **First attempt:** before that check we used the nighttime product over 5 days and the other definition of R², which gave 0.50 and -2.04. It is kept as a row in [results/fig10_carbon.csv](results/fig10_carbon.csv).
+- **What remains open:** the authors' cube of the site, their gap filling and which PredRNN seed they show are not published. An exponential fit brings the forecast R² to 0.18 but makes the RMSE worse.
+- **Why the forecast fails after June:** daily GPP falls sharply in mid-June 2021 and then recovers. The meadow was probably mown, which a weather-driven forecast cannot know.
+- **Our choices:** grassland is class 30 of ESA WorldCover 2020, NDVI is interpolated in time, and the forecast is the mean of three PredRNN seeds.
 - **Tower data:** ICOS, Bernhofer et al. (2022), station DE-Gri, [hdl.handle.net/11676/sk8HgEHpNDg28eGf_O4W5eqr](https://hdl.handle.net/11676/sk8HgEHpNDg28eGf_O4W5eqr), CC BY 4.0. The file is not in this repository.
 - **Run:** 23 December 2026, Modal, with [modal/a9_carbon.py](modal/a9_carbon.py) and [figures/fig10_carbon.py](figures/fig10_carbon.py).
 
@@ -322,7 +324,7 @@ Most values agree with the paper to its two decimals. Where they do not:
 | 2 | Kalman filter R² (sample) | 0.41 | 0.36 | Unexplained, see task A7. |
 | 2 | Prophet outperformance (sample) | 60.6% | 55.1% | Partly an effect of the sample, see task A7. |
 | 1 | UNet RGBNir F1 | 0.90 | 0.93 | Unexplained, see task A8. |
-| Fig. 10 | GPP from forecast NDVI, R² | 0.21 | -2.04 | Rebuilt without the authors' code, see task A9. |
+| Fig. 10 | GPP from observed / forecast NDVI, R² | 0.53 / 0.21 | 0.74 / 0.07 | Rebuilt without the authors' code; the error pattern matches, see task A9. |
 | 4 | With cloud mask token, RMSE | 0.16 | 0.15 | R² matches. |
 | 4 | With last-pixel V̂0, RMSE | 0.15 | 0.14 | R² matches. |
 | 2 | PredRNN R² / SimVP \|bias\| | 0.62 / 0.09 | 0.616 / 0.095 | Gaps of 0.004 and 0.005, at the edge of the paper's rounding. |
