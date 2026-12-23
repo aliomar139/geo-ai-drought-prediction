@@ -24,7 +24,7 @@ Deadline: reproduction report due **12 January 2027**.
 | H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | Optional |
 | A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`); outperformance 21.0% (paper 21.8%), from A3 |
 | A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **Done**: all 238 cubes built on Kaggle (which kernel holds which cubes: `kaggle/README.md`, "A2 state") |
-| A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Scored** on all 238 locations: R², RMSE and bias match the paper, NSE and outperformance differ (see `README.md`). Climatology and previous-year scores are on Drive; left: copy the persistence scores |
+| A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Done** on all 238 locations: R², RMSE and bias match the paper, NSE and outperformance differ (see `README.md`). The score folders of all three baselines are on Drive |
 | A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | **Done** for the 21 runs of Tables 2 and 4: 1.5 to 4.5 points below the paper, same ranking in Table 2 (see `README.md`). Fig. 9 lacks Earthformer |
 | A5 | Figures 3, 5, 7, 8 | A | 2 | Figs. 3, 5 and 7 **ready to start**; Fig. 8 also needs PredRNN seed 42 on OOD-st (Hadi) |
 | A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | To do: A2 method works; about 33 h of Kaggle CPU time (see A6) |
