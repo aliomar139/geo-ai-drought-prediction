@@ -1,4 +1,6 @@
-# Kaggle kernels for track A (CPU only)
+# kaggle: the first rebuild of the satellite cubes (tasks A1 to A4, CPU only)
+
+**Finished on 23 December 2026. Do not push these kernels again:** a new version starts with an empty output and hides the saved cubes. The final numbers use a second, better set of cubes made on [Modal](../modal/README.md). This page stays as the record of the first set and as a guide if someone has to rebuild cubes for free.
 
 Scripts that run Ali's tasks (A1–A4) as Kaggle script kernels. They need no GPU and use none of the weekly GPU quota.
 Each kernel builds its own Python 3.10 environment, runs the authors' code from `vitusbenson/greenearthnet` (commit `a032963`) unchanged, and writes small outputs (scores, metric files, logs) to `/kaggle/working`. Downloaded data stays in scratch space, so it is not saved with the output.

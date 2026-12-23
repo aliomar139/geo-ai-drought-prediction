@@ -1,5 +1,5 @@
 #!/bin/bash
-# Spatial-shuffle sensitivity on OOD-t (README: "How the shuffle works"):
+# Spatial-shuffle sensitivity on OOD-t (findings/gaps.md: "How the shuffle works"):
 # the shuffle permutes pixels across the whole test batch with an unseeded random permutation.
 # (a) rerun at the published test batch size 8 (a new random draw), (b) rerun at the training batch size.
 ROOT=/workspace/geo; OUT=$ROOT/out; PY=$ROOT/env/bin/python; SPLIT=ood-t_chopped

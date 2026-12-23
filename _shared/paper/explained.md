@@ -176,7 +176,7 @@ Region: **Europe only**, because the weather source (E-OBS) covers only Europe.
 
 ## 7. Reproduction: what it needs
 
-> **In one line:** everything is public; the main risks are old software, a flaky data server and a climatology baseline that needs data we have to rebuild.
+> **In one line:** everything is public. The hard parts were old software, a flaky data server and a climatology baseline whose data we had to rebuild. We've done it: see [our results](../../03_reproduction/README.md).
 
 | Need | Details |
 |---|---|
@@ -190,12 +190,12 @@ Region: **Europe only**, because the weather source (E-OBS) covers only Europe.
 | **Target numbers** | Contextformer: R² 0.62, RMSE 0.14, NSE 0.09, \|bias\| 0.09, RMSE first 25 days 0.08, beats climatology on 66.8% |
 
 **Known gotchas** (found in our pre-checks, 17 Dec 2026):
-1. The climatology baseline needs full multi-year cubes that aren't public. We rebuild them for the 238 OOD-t locations with the authors' cube builder (task A2 in [../../03_reproduction/REPRODUCTION_PLAN.md](../../03_reproduction/REPRODUCTION_PLAN.md)); our "beats climatology" % may differ slightly from the paper's.
+1. The climatology baseline needs full multi-year cubes that aren't public. We rebuilt them for the 238 OOD-t locations with the authors' cube builder (task A2 in [../../03_reproduction/REPRODUCTION_PLAN.md](../../03_reproduction/REPRODUCTION_PLAN.md)); we get 67.1% for "beats climatology", the paper 66.8%.
 2. The data server sometimes returns an expired certificate, so downloads need retries.
 3. Colab's Python is too new for PyTorch 1.13 and needs a separate Python 3.10 environment.
 4. Configs use 32 data-loading workers; free cloud machines have 2–4 CPUs, so lower it.
 
-**Our drought extension:** compare summer 2022 (a big European drought, unseen in training) with summer 2021, at the 1–2-week horizon, on cropland. The paper itself notes 2022 was predicted *better* than 2021 until September.
+**A possible drought extension** (not done): compare summer 2022 (a big European drought, unseen in training) with summer 2021, at the 1–2-week horizon, on cropland. The paper itself notes 2022 was predicted *better* than 2021 until September.
 
 ---
 

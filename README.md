@@ -1,16 +1,19 @@
 # GeoAI drought prediction
 
-Course project (AI4EO, GeoAI in Agriculture): study and reproduce a recent AI paper on vegetation and drought, using Earth observation data.
+A course project by Ali and Hadi (AI4EO, GeoAI in Agriculture). We picked one recent paper on forecasting vegetation from satellite images and weather, and checked whether its results hold up when someone else runs them.
 
-**Paper:** Benson et al., *Multi-modal learning for geospatial vegetation forecasting* (GreenEarthNet / Contextformer), CVPR 2024. [arXiv 2303.16198](https://arxiv.org/abs/2303.16198) · [authors' code](https://github.com/vitusbenson/greenearthnet)
+**The paper:** Benson et al., *Multi-modal learning for geospatial vegetation forecasting*, CVPR 2024. Its model, Contextformer, looks at 50 days of satellite images plus the weather and predicts how green each 20 m patch of land will be over the next 100 days. [Read it on arXiv](https://arxiv.org/abs/2303.16198) or see the [authors' code](https://github.com/vitusbenson/greenearthnet).
 
-**Result so far:** the authors' pretrained Contextformer on the main test set gives R² 0.622 and RMSE 0.141, against 0.62 and 0.14 in the paper. Details in [03_reproduction/](03_reproduction/).
+**What we found:** the results hold up. Contextformer scores R² 0.622 and RMSE 0.141 in our runs, against 0.62 and 0.14 in the paper. We checked every table and all figures with results except Fig. 6, which would have cost several hundred dollars to repeat. The [results page](03_reproduction/README.md) shows what matched and what didn't.
 
-## Start here
+## Where to go
 
-- **Plan, deadlines and status:** [CONTEXT.md](CONTEXT.md)
-- **Understand the paper:** [_shared/paper/explained.md](_shared/paper/explained.md)
-- **Who does which reproduction task:** [03_reproduction/REPRODUCTION_PLAN.md](03_reproduction/REPRODUCTION_PLAN.md)
-- **Using a coding agent:** it starts at [AGENTS.md](AGENTS.md)
+| You want to | Open |
+|---|---|
+| understand the paper without the jargon | [_shared/paper/explained.md](_shared/paper/explained.md) |
+| see our results next to the paper's | [03_reproduction/README.md](03_reproduction/README.md) |
+| know where our numbers differ, and why | [03_reproduction/findings/gaps.md](03_reproduction/findings/gaps.md) |
+| run the main result yourself (free, in Colab) | [03_reproduction/README.md](03_reproduction/README.md#run-it-yourself) |
+| check deadlines and what is left to do | [CONTEXT.md](CONTEXT.md) |
 
-Folders are numbered in the order the course runs: `01_` paper selection, `02_` summary and talk, `03_` reproduction. Folders starting with `_` hold material shared by all stages.
+The numbered folders follow the course: `01_` choosing the paper, `02_` summary and talk, `03_` reproduction. Folders that start with `_` hold things all stages share. Coding agents start at [AGENTS.md](AGENTS.md).
