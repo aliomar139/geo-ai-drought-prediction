@@ -16,6 +16,7 @@ MODELS = {
     "contextformer_contextformer6M": ("Contextformer-6M", 3, 66.8),
     "predrnn_predrnn1M": ("PredRNN", 3, 64.7),
     "simvp_simvp6M": ("SimVP", 3, 64.1),
+    "earthformer_retrained": ("Earthformer", 1, 56.5),
     "convlstm_convlstm1M": ("ConvLSTM", 3, 53.1),
     "contextformer_contextformer16M": ("Contextformer-16M", 3, 67.3),
     "contextformer_mlp_vision_enc": ("MLP vision encoder", 1, 58.3),
@@ -25,10 +26,9 @@ MODELS = {
     "contextformer_learned_vhat0": ("w/ learned V0", 1, 60.6),
     "contextformer_last_vhat0": ("w/ last pixel V0", 1, 65.1),
 }
-# Fig. 9 of the paper also shows Earthformer, which has not been run
 FIG9 = {"contextformer_contextformer6M": "#257de0", "predrnn_predrnn1M": "#f47230",
-        "simvp_simvp6M": "#00b894", "convlstm_convlstm1M": "#f2a600"}
-STYLE = ["-", "--", "-.", ":"]
+        "simvp_simvp6M": "#00b894", "earthformer_retrained": "#4a3aa7", "convlstm_convlstm1M": "#f2a600"}
+STYLE = ["-", "--", "-.", (0, (5, 1, 1, 1, 1, 1)), ":"]
 PANELS = [("rmse", "RMSE threshold", 0.01), ("R2", "R² threshold", 0.05),
           ("biasabs", "|bias| threshold", 0.01), ("nnse", "NNSE threshold", 0.05)]
 INK, MUTED, GRID = "#191919", "#666666", "#e7e7e7"
@@ -73,7 +73,7 @@ for ax in axes[:, 0]:
     ax.set_ylabel("Outperforms climatology")
 fig.suptitle("Outperformance score on OOD-t, varying one threshold at a time", color=INK, fontsize=12)
 handles, labels = axes[0, 0].get_legend_handles_labels()
-fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False, handlelength=3)
+fig.legend(handles, labels, loc="lower center", ncol=5, frameon=False, handlelength=3)
 fig.tight_layout(rect=(0, 0.05, 1, 1))
 fig.savefig(out / "fig9_outperformance.png", dpi=200)
 if missing:

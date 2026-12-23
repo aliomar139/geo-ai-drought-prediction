@@ -7,8 +7,10 @@ Needs `pip install "modal<1.7"`. Run from the repo root:
   modal run --detach 03_reproduction/modal/a6_climatology.py --mode full     # everything not done yet
   modal run --detach 03_reproduction/modal/a6_climatology.py --mode redo     # places that got a tile covering only a part
   modal run          03_reproduction/modal/a6_climatology.py --mode combine  # metrics_en21x.csv per split
+  modal run          03_reproduction/modal/a6_climatology.py --mode export   # small OOD-t climatology scores for A4
 The run continues without this computer, skips finished locations, and stops at --max-usd (estimated cost).
 """
+import hashlib
 import json
 import os
 import sys
@@ -220,15 +222,23 @@ def drive(mode, max_usd):
 
 @app.function(cpu=2.0, memory=24 * 1024, timeout=3600, volumes={OUT: vol})
 def combine():
+    from concurrent.futures import ThreadPoolExecutor
     import pandas as pd
     import eval as authors_eval
     vol.reload()
     places, check = _all_places()
     names = [n for n in sorted({**places, **check}) if Path(f"{RES}/places/{n[:-3]}.parquet").exists()]
-    records = [json.loads(Path(f"{RES}/places/{n[:-3]}.json").read_text()) for n in names]
-    df = pd.concat([pd.read_parquet(f"{RES}/places/{n[:-3]}.parquet") for n in names], ignore_index=True)
-    result = {"places": len(names), "records": records, "metrics": {}}
+    with ThreadPoolExecutor(16) as ex:
+        records = list(ex.map(lambda n: json.loads(Path(f"{RES}/places/{n[:-3]}.json").read_text()), names))
+        df = pd.concat(ex.map(lambda n: pd.read_parquet(f"{RES}/places/{n[:-3]}.parquet"), names), ignore_index=True)
+    print("read", len(df), "rows", flush=True)
+    result = {"places": len(names), "records": records, "metrics": {}, "samples": {}}
+    expected = {s: {n[:-3] for n, fs in {**places, **check}.items() if any(f.startswith(s + "/") for f in fs)} for s in df.split.unique()}
+    have = {n[:-3] for n in names}
     for (model, split), part in df.groupby(["model", "split"]):
+        if expected[split] - have:
+            print(f"{split}: {len(expected[split] - have)} places still to do, not scored")
+            continue
         d = Path(f"{RES}/scores/{model}/{split}")
         d.mkdir(parents=True, exist_ok=True)
         for season, x in part.drop(columns=["model", "split"]).groupby("season"):
@@ -236,8 +246,26 @@ def combine():
         clim = Path(f"{RES}/scores/climatology/{split}") if model != "climatology" else None
         authors_eval.summarize_scores(d, compare_dir=clim, verbose=False)
         result["metrics"][f"{model}/{split}"] = (d / "metrics_en21x.csv").read_text()
+        # mean of each quantity per location and land cover, enough to estimate outperformance against another model
+        q = pd.DataFrame({"id": part.id, "landcover": part.landcover, "nnse": 1 / part.nnse.astype("float64"), "R2": part.r**2,
+                          "rmse": part.rmse.astype("float64"), "biasabs": part.bias.astype("float64").abs(), "pixels": 1})
+        result["samples"][f"{model}/{split}"] = q.groupby(["id", "landcover"]).agg(
+            {"nnse": "mean", "R2": "mean", "rmse": "mean", "biasabs": "mean", "pixels": "sum"}).to_csv()
     vol.commit()
     return result
+
+
+@app.function(cpu=2.0, memory=8 * 1024, timeout=1800, volumes={OUT: vol})
+def export():
+    """Smaller copy of the OOD-t climatology scores for A4: only the columns that summarize_scores compares."""
+    import pandas as pd
+    vol.reload()
+    src, dst = Path(f"{RES}/scores/climatology/ood-t_chopped"), Path(f"{RES}/export/ood-t_chopped")
+    dst.mkdir(parents=True, exist_ok=True)
+    for f in sorted(src.glob("scores_en21x_*.parquet")):
+        pd.read_parquet(f, columns=["lat", "lon", "id", "season", "landcover", "nnse", "r", "rmse", "bias"]).to_parquet(dst / f.name, compression="zstd")
+    vol.commit()
+    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(dst.glob("*.parquet"))}
 
 
 @app.local_entrypoint()
@@ -246,6 +274,8 @@ def main(mode: str = "pilot", max_usd: float = 18.0, out: str = "a6_result.json"
         r = combine.remote()
         Path(out).write_text(json.dumps(r))
         print(r["places"], "places\n", r["metrics"])
+    elif mode == "export":
+        print(export.remote())
     else:
         call = drive.spawn(mode, max_usd)  # not .remote(): that is cancelled when this computer disconnects
         print("started", call.object_id, "- follow it with: modal app logs", app.app_id)
