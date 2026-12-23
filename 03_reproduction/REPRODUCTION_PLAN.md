@@ -28,8 +28,8 @@ Deadline: reproduction report due **12 January 2027**.
 | A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | **Done** with the second climatology, Earthformer included: 11 of 12 models within 1 point of the paper, same ranking in Table 2 (see `README.md`) |
 | A5 | Figures 3, 5, 7, 8 | A | 2 | **Done** (`figures/`, see `README.md`) |
 | A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | **Done** on all 878 locations, run on Modal: within 0.01 of the paper (see `README.md`) |
-| A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | Optional, deferred (needs A2 cubes + E-OBS weather) |
-| A8 | Cloud mask training on CloudSEN12 (Table 1) | A | 3 | Optional |
+| A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | **Done** on a sample of 13,511 forecasts from all locations: LightGBM and Prophet match except Prophet's outperformance, Kalman R² is 0.05 lower (see `README.md`) |
+| A8 | Cloud mask on CloudSEN12 (Table 1) | A | 3 | **Done** with the published weights, no training: 5 of 6 rows (see `README.md`) |
 | A9 | Carbon uptake (GPP) downstream task (Fig. 10), approximate | A | 3 | Optional |
 | X1 | EarthNet2021 models and retrained Earthformer (Table 2, 4 rows) | H (Earthformer) | 3 | **Retrained Earthformer done** on OOD-t and OOD-st, matches Tables 2 and 6 (see `README.md`); the three EarthNet2021 rows are not run |
 | X2 | Weather-conditioning study, needs training (Fig. 6) | Unassigned | 3 | Optional |
@@ -105,7 +105,7 @@ The scoring step must also copy the score folder to Drive (rule 4).
 
 ## 4. Track A (Ali): baselines, data rebuild, scoring, figures
 
-CPU work and data preparation. No GPU needed except for A8.
+CPU work and data preparation. No GPU needed.
 
 ### A1: persistence (Table 2)
 - Script: `model_pixelwise/persistence.py`. It needs only the public OOD-t cubes.
@@ -151,9 +151,11 @@ Climatology, previous year and the local time-series models read full cubes from
 - Script: `model_pixelwise/predict_kalman_xgb_prophet.py`. Needs the A2 cubes plus E-OBS v26 weather merged in.
 - The paper reports about 3 h per cube on 8 CPUs, so 1,904 cubes are out of reach. Run a fixed random sample (for example 100 cubes, seed 0) and state clearly that only a sample was scored.
 - Paper targets: Kalman R² 0.41, LightGBM 0.51, Prophet 0.57.
+- **How it is done:** instead of whole cubes, up to 20 random pixels per location and land cover, on Modal (`modal/a7_local_models.py`, `modal/a7_table2.py`).
 
 ### A8 (optional): cloud mask (Table 1)
 - `cloudmask/train_cloudmask_l2argbnir.py` on CloudSEN12. Target: UNet RGBNir precision 0.91, recall 0.90, F1 0.90.
+- **How it is done:** the published weights are scored on the public test images, so no training is needed (`modal/a8_cloudmask.py`, `modal/a8_table1.py`).
 
 ### A9 (optional): carbon uptake (Fig. 10)
 - No code is published. Needs eddy-covariance GPP from the Grillenburg flux site and a GPP–NDVI relation rebuilt from the supplement text. Report it as an approximation.
