@@ -24,11 +24,14 @@ PIP = (
     "odc-algo==0.2.3 s3fs==2023.6.0 fsspec==2023.6.0 aiohttp xmltodict "
     "matplotlib==3.7.1 pillow==9.5.0 tqdm huggingface-hub==0.16.4 setuptools==69.5.1"
 )
-image = (
+base = (
     modal.Image.debian_slim(python_version="3.10")
     .apt_install("git", "libexpat1", "gcc", "g++", "libpq-dev")
     .run_commands("pip install -q uv", PIP,
                   "uv pip install -q --system --no-deps sen2nbar==2023.8.1 git+https://github.com/earthnet2021/earthnet-minicuber.git@2e29d21")
+)
+image = (
+    base
     # The authors' server for the cloud-mask weights is not always reachable, so a local copy is used
     # (torch puts it there after any local minicuber run; same file as in kaggle/a2_rebuild_*).
     .add_local_file(Path.home() / ".cache/torch/hub/checkpoints" / WEIGHTS, f"/root/.cache/torch/hub/checkpoints/{WEIGHTS}")
