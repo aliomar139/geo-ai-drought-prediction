@@ -1,0 +1,44 @@
+# MODEL VARIANT SEED [TEST_BATCH] [KEEP_PREDS], in order of priority
+contextformer contextformer6M 42 8 1
+convlstm convlstm1M 27
+predrnn predrnn1M 27
+simvp simvp6M 27
+convlstm convlstm1M 42
+predrnn predrnn1M 42
+simvp simvp6M 42
+convlstm convlstm1M 97
+predrnn predrnn1M 97
+simvp simvp6M 97
+contextformer contextformer6M 97
+contextformer contextformer6M 27
+contextformer mlp_vision_enc 42
+contextformer pvt_vision_frozen 42
+contextformer pvt_vision_enc 42
+contextformer mask_clouds 42
+contextformer learned_vhat0 42
+contextformer last_vhat0 42
+contextformer contextformer16M 42 4
+contextformer contextformer16M 97 4
+contextformer contextformer16M 27 4
+convlstm noweather 42
+predrnn noweather 42
+simvp noweather 42
+convlstm noweather 97
+predrnn noweather 97
+simvp noweather 97
+convlstm noweather 27
+predrnn noweather 27
+simvp noweather 27
+contextformer noweather 42
+contextformer noweather 97
+contextformer noweather 27
+contextformer spatialshuffle 42
+convlstm spatialshuffle 42
+predrnn spatialshuffle 42
+simvp spatialshuffle 42
+lstm1x1 lstm1x1 42
+lstm1x1 spatialshuffle 42
+nfunet nfunet 42
+nfunet spatialshuffle 42
+ncunet ncunet 42
+ncunet spatialshuffle 42

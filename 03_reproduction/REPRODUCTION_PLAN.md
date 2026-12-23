@@ -16,17 +16,17 @@ Deadline: reproduction report due **12 January 2027**.
 | ID | Paper item | Owner | Phase | Status |
 |---|---|---|---|---|
 | H0 | Contextformer-6M, 3 seeds, OOD-t (Table 2 row) + no-weather (Fig. 4) | H | 0 | **Done** (branch `reproduction-oodt`) |
-| H1 | ConvLSTM, PredRNN, SimVP, 3 seeds, OOD-t (Table 2) | H | 1 | To do |
-| H2 | No-weather ConvLSTM, PredRNN, SimVP, 3 seeds (Fig. 4) | H | 1 | To do |
-| H3 | Spatial-shuffle study (Table 3) | H | 1 | To do |
-| H4 | Contextformer ablations (Table 4) | H | 1 | To do |
-| H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | To do |
+| H1 | ConvLSTM, PredRNN, SimVP, 3 seeds, OOD-t (Table 2) | H | 1 | **Done** (branch `h1-h5-published-models`) |
+| H2 | No-weather ConvLSTM, PredRNN, SimVP, 3 seeds (Fig. 4) | H | 1 | **Done** (branch `h1-h5-published-models`) |
+| H3 | Spatial-shuffle study (Table 3) | H | 1 | **Done** (branch `h1-h5-published-models`) |
+| H4 | Contextformer ablations (Table 4) | H | 1 | **Done** except outperformance (A4) (branch `h1-h5-published-models`) |
+| H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | **Done** (branch `h1-h5-published-models`) |
 | H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | Optional |
 | A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | **Done**: matches the paper (`results/persistence_ood-t_chopped_metrics_en21x.csv`); outperformance 21.0% (paper 21.8%), from A3 |
 | A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | **Done**: all 238 cubes built on Kaggle (which kernel holds which cubes: `kaggle/README.md`, "A2 state") |
 | A3 | Climatology and previous-year baselines, OOD-t (Table 2) | A | 1 | **Scored** on all 238 locations: R², RMSE and bias match the paper, NSE and outperformance differ (see `README.md`). Left: copy the score folders to Drive |
-| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | Baselines part done in A3; the rest blocked by H1–H4 |
-| A5 | Figures 3, 5, 7, 8 | A | 2 | Blocked by H0 outputs (see §3) |
+| A4 | Outperformance score for every model (Tables 2, 4) + robustness (Fig. 9) | A | 2 | Baselines part done in A3; **ready to start**: score folders of the 21 runs in Tables 2 and 4 are on Drive |
+| A5 | Figures 3, 5, 7, 8 | A | 2 | Figs. 3, 5 and 7 **ready to start**; Fig. 8 also needs PredRNN seed 42 on OOD-st (Hadi) |
 | A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | To do: A2 method works; about 33 h of Kaggle CPU time (see A6) |
 | A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | Optional, deferred (needs A2 cubes + E-OBS weather) |
 | A8 | Cloud mask training on CloudSEN12 (Table 1) | A | 3 | Optional |
@@ -61,7 +61,7 @@ Measured on a Colab T4: about 12 min of inference plus 8.5 min of scoring per Co
 `run_one.sh <model> <variant> <seed> <split>` → config `model_configs/<model>/<variant>/seed=<seed>.yaml`, weights `model_weights/<model>/<variant>/seed=<seed>.ckpt`, `--track <split>`.
 The scoring step must also copy the score folder to Drive (rule 4).
 
-**Urgent request from track A:** if the H0 Colab session still has `/content/preds/contextformer6M_seed42` and `/content/scores/*`, copy them to Drive now. Otherwise H0 seed 42 has to be rerun with saving (about 20 min). A5 needs them.
+**Urgent request from track A** (done 23 December: the H0 runs were repeated on RunPod; score folders of the Table 2 and 4 runs and the seed 42 predictions near Oradea are in `greenearthnet-repro/` on Drive, shared with Ali): if the H0 Colab session still has `/content/preds/contextformer6M_seed42` and `/content/scores/*`, copy them to Drive now. Otherwise H0 seed 42 has to be rerun with saving (about 20 min). A5 needs them.
 
 ### H1: video-prediction baselines (Table 2)
 - Runs: `convlstm/convlstm1M`, `predrnn/predrnn1M`, `simvp/simvp6M`, seeds 42, 97, 27, split `ood-t_chopped` (9 runs).

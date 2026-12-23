@@ -4,6 +4,8 @@ This folder reproduces the Contextformer row of Table 2 in Benson et al. (CVPR 2
 The authors' pretrained models are run on the main test set, OOD-t (1,904 minicubes, same locations as validation, years 2021–2022),
 and scored with the authors' own scoring code.
 
+The section [Other published models](#other-published-models-track-h) adds every other checkpoint the authors published (Table 2, Table 3, Table 4 and Fig. 4) and the Contextformer on the two other test sets (Table 5), run on a RunPod GPU pod with the scripts in [runpod/](runpod/).
+
 - **Notebook:** [greenearthnet_oodt_reproduction.ipynb](greenearthnet_oodt_reproduction.ipynb)
   ([open in Colab](https://colab.research.google.com/github/aliomar139/geo-ai-drought-prediction/blob/main/03_reproduction/greenearthnet_oodt_reproduction.ipynb))
 - **Results:** [results/](results/), one file per run in the format written by the authors' `eval.py`, plus [results/summary_oodt.csv](results/summary_oodt.csv)
@@ -75,6 +77,89 @@ Climatology and previous year (task A3) were run on 22 December 2026 as a Kaggle
 
 The likely source is the input: our `iidx/` cubes are rebuilt, not the authors' originals, and persistence, which does not use them, matches on every metric except outperformance, which is measured against climatology. NSE divides by the variance of each pixel's NDVI, so it can react strongly to small changes where NDVI varies little. We have not tested this explanation: it would need the authors' original cubes. Outperformance values in task A4 use the same climatology and carry the same caveat.
 
+## Other published models (track H)
+
+Tasks H1 to H5 of [REPRODUCTION_PLAN.md](REPRODUCTION_PLAN.md): every other checkpoint in the authors' `model_weights.zip`, run on OOD-t and scored with the same code as above, and Contextformer-6M on OOD-s and OOD-st.
+
+- **Run:** 23 December 2026, RunPod pod with an NVIDIA RTX 3090 (24 GB), 27 CPU cores and Ubuntu 24.04, using the scripts in [runpod/](runpod/). The 43 runs took 1 h 25 min: inference 115 s per run (median, range 85 to 222 s) and scoring 82 s (median), with the scoring of one run overlapping the inference of the next. The six Table 5 runs followed (09:00 to 09:40 UTC including downloads). Every run is listed with its times in [runpod/runs.log](runpod/runs.log).
+- **Contextformer reruns:** the six Contextformer runs of the notebook (with and without weather) were run again on the pod to keep their per-pixel scores. Their metrics agree with the notebook runs to within 0.0001 on R², RMSE, NSE, \|bias\| and RMSE over the first 25 days, so the result files above are not duplicated.
+- **Per-pixel scores:** the score folders of the 21 runs in Tables 2 and 4 are in the shared Drive folder `greenearthnet-repro/scores/<model>_<variant>_seed<seed>/ood-t_chopped/` for task A4. The Contextformer-6M seed 42 predictions for the three OOD-t locations nearest to Oradea (Fig. 3) are in `greenearthnet-repro/preds/` for task A5, and the OOD-st score folder of Contextformer-6M seed 42 (Fig. 7) is under `greenearthnet-repro/scores/contextformer_contextformer6M_seed42/ood-st_chopped/`. The other score folders were not kept: the shared Drive has no room for them, and any run can be repeated with the scripts in [runpod/](runpod/) in about 3 minutes.
+
+### Video-prediction baselines, OOD-t (paper: Table 2), task H1
+
+| Model | Paper R² | Ours R² | Paper RMSE | Ours RMSE | Paper NSE | Ours NSE | Paper \|bias\| | Ours \|bias\| | Paper RMSE 25 d | Ours RMSE 25 d |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ConvLSTM | 0.58 ± 0.01 | 0.579 ± 0.006 | 0.16 ± 0.00 | 0.163 ± 0.003 | -0.13 ± 0.02 | -0.133 ± 0.024 | 0.11 ± 0.00 | 0.111 ± 0.004 | 0.11 ± 0.00 | 0.106 ± 0.004 |
+| PredRNN | 0.62 ± 0.00 | 0.616 ± 0.005 | 0.15 ± 0.00 | 0.147 ± 0.001 | 0.03 ± 0.00 | 0.035 ± 0.001 | 0.10 ± 0.00 | 0.097 ± 0.002 | 0.10 ± 0.00 | 0.104 ± 0.002 |
+| SimVP | 0.60 ± 0.00 | 0.597 ± 0.005 | 0.15 ± 0.00 | 0.146 ± 0.001 | 0.03 ± 0.01 | 0.026 ± 0.008 | 0.09 ± 0.00 | 0.095 ± 0.001 | 0.10 ± 0.00 | 0.105 ± 0.001 |
+
+Ours: mean ± standard deviation over the seeds 42, 97 and 27.
+
+### With and without weather, all four models, OOD-t (paper: Fig. 4), task H2
+
+| Model | R² with | R² without | RMSE with | RMSE without | NSE with | NSE without | \|bias\| with | \|bias\| without |
+|---|---|---|---|---|---|---|---|---|
+| ConvLSTM | 0.579 ± 0.006 | 0.395 ± 0.015 | 0.163 ± 0.003 | 0.200 ± 0.001 | -0.133 ± 0.024 | -0.775 ± 0.031 | 0.111 ± 0.004 | 0.138 ± 0.001 |
+| PredRNN | 0.616 ± 0.005 | 0.574 ± 0.015 | 0.147 ± 0.001 | 0.163 ± 0.006 | 0.035 ± 0.001 | -0.193 ± 0.068 | 0.097 ± 0.002 | 0.110 ± 0.008 |
+| SimVP | 0.597 ± 0.005 | 0.482 ± 0.015 | 0.146 ± 0.001 | 0.173 ± 0.001 | 0.026 ± 0.008 | -0.360 ± 0.012 | 0.095 ± 0.001 | 0.116 ± 0.001 |
+| Contextformer | 0.622 ± 0.004 | 0.563 ± 0.003 | 0.141 ± 0.001 | 0.161 ± 0.005 | 0.090 ± 0.014 | -0.178 ± 0.056 | 0.092 ± 0.000 | 0.107 ± 0.004 |
+
+Mean ± standard deviation over the seeds 42, 97 and 27. The Contextformer values come from the RunPod reruns; they differ from the notebook runs above by less than 0.0001 on every metric in this table.
+
+### Spatial shuffle, OOD-t (paper: Table 3), task H3
+
+| Model | Paper R², original | Ours | Paper R², shuffled | Ours | Paper difference | Ours |
+|---|---|---|---|---|---|---|
+| 1x1 LSTM | 0.53 | 0.53 | 0.53 | 0.53 | +0.00 | -0.00 |
+| Next-frame UNet | 0.51 | 0.51 | 0.48 | 0.42 | -0.03 | -0.08 |
+| Next-cuboid UNet | 0.56 | 0.56 | 0.43 | 0.43 | -0.13 | -0.13 |
+| ConvLSTM | 0.58 | 0.58 | 0.46 | 0.46 | -0.12 | -0.12 |
+| PredRNN | 0.62 | 0.61 | 0.45 | 0.45 | -0.17 | -0.16 |
+| SimVP | 0.60 | 0.60 | 0.49 | 0.49 | -0.11 | -0.12 |
+| Contextformer | 0.62 | 0.62 | 0.55 | 0.51 | -0.07 | -0.11 |
+
+Seed 42 only, as in the paper.
+
+### Contextformer ablations, OOD-t (paper: Table 4), task H4
+
+| Ablation | Paper R² | Ours R² | Paper RMSE | Ours RMSE |
+|---|---|---|---|---|
+| MLP vision encoder | 0.58 | 0.58 | 0.15 | 0.15 |
+| PVT encoder (frozen) | 0.57 | 0.57 | 0.17 | 0.17 |
+| PVT encoder | 0.62 | 0.62 | 0.15 | 0.15 |
+| w/ cloud mask token | 0.61 | 0.61 | 0.16 | 0.15 |
+| w/ learned V̂0 | 0.62 | 0.62 | 0.16 | 0.16 |
+| w/ last pixel V̂0 | 0.62 | 0.62 | 0.15 | 0.14 |
+| Contextformer-6M (3 seeds) | 0.62 | 0.62 ± 0.00 | 0.14 | 0.14 ± 0.00 |
+| Contextformer-16M (3 seeds) | 0.61 | 0.61 ± 0.01 | 0.14 | 0.14 ± 0.00 |
+
+Ablations: seed 42 only. The outperformance column of the paper's Table 4 needs the climatology scores (task A4).
+
+### Unseen places (paper: Table 5), task H5
+
+| Model | Paper OOD-s R² | Ours | Paper OOD-s RMSE | Ours | Paper OOD-st R² | Ours | Paper OOD-st RMSE | Ours |
+|---|---|---|---|---|---|---|---|---|
+| Contextformer-6M | 0.54 | 0.542 ± 0.002 | 0.15 | 0.152 ± 0.002 | 0.58 | 0.581 ± 0.003 | 0.14 | 0.144 ± 0.001 |
+
+Mean ± standard deviation over the seeds 42, 97 and 27. OOD-st has 7,024 minicubes and OOD-s 10,536; one run took 9 minutes on OOD-st and 14 minutes on OOD-s. Per-season and per-land-cover values are in [results/summary_oodst.csv](results/summary_oodst.csv) and [results/summary_oods.csv](results/summary_oods.csv).
+
+
+### Gaps to the paper
+
+Most values agree with the paper to its two decimals. Where they do not:
+
+| Table | Run | Paper | Ours | Note |
+|---|---|---|---|---|
+| 3 | Contextformer, shuffled pixels, R² | 0.55 | 0.51 | The published config `contextformer/spatialshuffle` also sets `use_weather: False` and `predict_delta_max: True`, so it is not the 6M model with only the pixels shuffled. Run as published. |
+| 3 | Next-frame UNet, shuffled pixels, R² | 0.48 | 0.42 | The unshuffled next-frame UNet matches (0.51), and the published shuffle config differs from it only by `spatial_shuffle: True`. Unexplained; see the note on shuffling below. |
+| 4 | With cloud mask token, RMSE | 0.16 | 0.15 | R² matches. |
+| 4 | With last-pixel V̂0, RMSE | 0.15 | 0.14 | R² matches. |
+| 2 | PredRNN R² / SimVP \|bias\| | 0.62 / 0.09 | 0.616 / 0.095 | Gaps of 0.004 and 0.005, at the edge of the paper's rounding. |
+
+**How the shuffle works.** In `earthnet-models-pytorch` the shuffled models permute pixels across the whole batch (`torch.randperm(B*H*W)`), so each pixel's neighbours come from all minicubes in the batch, not only its own. The permutation is drawn anew for every batch and `test.py` sets no random seed. A shuffled model's scores therefore depend on the test batch size and change slightly from run to run. We used the published test batch size (8). The models were trained with larger batches (24 for the next-frame UNet, 16 for Contextformer, 64 for the next-cuboid UNet), so the mix of pixels seen at test time differs from training. This may contribute to the gaps above; we have not tested it.
+
+**The shuffled PredRNN and SimVP are larger models.** Their published shuffle configs also change the architecture: PredRNN uses 4 layers with 5 × 5 filters (2 layers with 3 × 3 in `predrnn1M`) and SimVP 128 hidden channels with depth 4 (64 and 2 in `simvp6M`). Their shuffled R² still matches the paper.
+
 ## How to run
 
 Open the notebook in Colab, choose a T4 GPU runtime and run the cells from top to bottom. Nothing is needed besides a Google account.
@@ -87,6 +172,19 @@ Open the notebook in Colab, choose a T4 GPU runtime and run the cells from top t
 | All six runs | about 2 hours |
 
 Downloads: pretrained weights 2.3 GB (Zenodo), OOD-t test set 6.3 GB (Hugging Face).
+
+### On a GPU pod (track H)
+
+On a Linux machine with an NVIDIA GPU (the runs above used a RunPod RTX 3090), copy [runpod/](runpod/) to `/workspace/geo` and run:
+
+```bash
+bash setup.sh                                              # environment, weights, OOD-t (about 9 minutes)
+bash run_queue.sh /workspace/geo/runs_oodt.txt ood-t_chopped   # the 43 runs of runs_oodt.txt
+bash fix_simvp_shuffle.sh                                  # SimVP spatial shuffle (see below)
+bash h5.sh                                                 # Table 5: OOD-st and OOD-s
+```
+
+Results go to `out/scores/<model>_<variant>_seed<seed>/<split>/`, with one line per run in `out/runs.log`. Runs whose scores exist are skipped, so the queue can be restarted.
 
 ## Setup
 
@@ -109,9 +207,11 @@ Downloads: pretrained weights 2.3 GB (Zenodo), OOD-t test set 6.3 GB (Hugging Fa
 - **Scoring:** the functions of the authors' `eval.py` are called unchanged from a short script, with 2 worker processes and without a comparison directory. Run as a script, `eval.py` starts 20 processes and expects climatology scores to compare against.
 - **Weights download:** fetched over 8 connections with `aria2c`, because a single connection to Zenodo is slow.
 - **Baselines (track A):** persistence ran on a laptop instead of Colab; the scoring functions are the authors', unchanged. Climatology and previous year use `iidx/` cubes rebuilt with `earthnet-minicuber` (commit `2e29d21`, Sentinel-2 from Microsoft Planetary Computer, the authors' settings), not the authors' original cubes. To fit in memory they are built one calendar year at a time on the same 5-day date grid; this was checked to give identical values. See [kaggle/README.md](kaggle/README.md).
+- **Track H on RunPod:** the environment is built with `uv` (Python 3.10) and the same pinned versions, plus `bottleneck` 1.3.7. Each config is copied with only `num_workers` (32 to 10) and, for Contextformer-16M, the test batch size (8 to 4) changed; neither affects the results. Scoring uses the authors' `eval.py` functions with 14 worker processes.
+- **SimVP, spatial shuffle:** the published config `simvp/spatialshuffle/seed=42.yaml` sets `encdec_filtersize: 3`, but the published checkpoint has 5 × 5 kernels and does not load with it. Our copy of the config sets 5 ([runpod/fix_simvp_shuffle.sh](runpod/fix_simvp_shuffle.sh)); nothing else is changed.
 
 ## Not covered
 
 - **Outperformance score** (66.8% in the paper): it compares each model with the climatology baseline. The authors' `model_pixelwise/climatology.py` reads full time-series minicubes from a folder `iidx`, which is not part of the public dataset. Track A rebuilt these cubes and scored climatology (tasks A2, A3); the score for Contextformer follows in task A4.
-- **Other test sets** (OOD-s, OOD-st), the other models of Table 2 and the ablations of Tables 3 and 4.
+- **Other models on OOD-s and OOD-st** (supplement Table 6, task H6, optional), the EarthNet2021 models and the retrained Earthformer of Table 2 (task X1), and the weather-conditioning study of Fig. 6 (task X2).
 - **Training from scratch:** the paper trains for 100 epochs with batch size 32 on two A100 GPUs.
