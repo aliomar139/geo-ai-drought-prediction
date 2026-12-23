@@ -16,11 +16,11 @@ Deadline: reproduction report due **12 January 2027**.
 | ID | Paper item | Owner | Phase | Status |
 |---|---|---|---|---|
 | H0 | Contextformer-6M, 3 seeds, OOD-t (Table 2 row) + no-weather (Fig. 4) | H | 0 | **Done** (branch `reproduction-oodt`) |
-| H1 | ConvLSTM, PredRNN, SimVP, 3 seeds, OOD-t (Table 2) | H | 1 | To do |
-| H2 | No-weather ConvLSTM, PredRNN, SimVP, 3 seeds (Fig. 4) | H | 1 | To do |
-| H3 | Spatial-shuffle study (Table 3) | H | 1 | To do |
-| H4 | Contextformer ablations (Table 4) | H | 1 | To do |
-| H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | To do |
+| H1 | ConvLSTM, PredRNN, SimVP, 3 seeds, OOD-t (Table 2) | H | 1 | **Done** (branch `h1-h5-published-models`) |
+| H2 | No-weather ConvLSTM, PredRNN, SimVP, 3 seeds (Fig. 4) | H | 1 | **Done** (branch `h1-h5-published-models`) |
+| H3 | Spatial-shuffle study (Table 3) | H | 1 | **Done** (branch `h1-h5-published-models`) |
+| H4 | Contextformer ablations (Table 4) | H | 1 | **Done** except outperformance (A4) (branch `h1-h5-published-models`) |
+| H5 | OOD-s and OOD-st, Contextformer 3 seeds (Table 5) | H | 2 | In progress (running on RunPod) |
 | H6 | OOD-s and OOD-st, other models (supplement Table 6) | H | 3 | Optional |
 | A1 | Persistence baseline, OOD-t (Table 2) | A | 1 | To do |
 | A2 | Rebuild full multi-year cubes for the 238 OOD-t locations | A | 1 | To do |
@@ -61,7 +61,7 @@ Measured on a Colab T4: about 12 min of inference plus 8.5 min of scoring per Co
 `run_one.sh <model> <variant> <seed> <split>` → config `model_configs/<model>/<variant>/seed=<seed>.yaml`, weights `model_weights/<model>/<variant>/seed=<seed>.ckpt`, `--track <split>`.
 The scoring step must also copy the score folder to Drive (rule 4).
 
-**Urgent request from track A:** if the H0 Colab session still has `/content/preds/contextformer6M_seed42` and `/content/scores/*`, copy them to Drive now. Otherwise H0 seed 42 has to be rerun with saving (about 20 min). A5 needs them.
+**Urgent request from track A** (done 23 December: the H0 runs were repeated on RunPod; score folders of the Table 2 and 4 runs and the seed 42 predictions near Oradea are in `greenearthnet-repro/` on Drive, shared with Ali): if the H0 Colab session still has `/content/preds/contextformer6M_seed42` and `/content/scores/*`, copy them to Drive now. Otherwise H0 seed 42 has to be rerun with saving (about 20 min). A5 needs them.
 
 ### H1: video-prediction baselines (Table 2)
 - Runs: `convlstm/convlstm1M`, `predrnn/predrnn1M`, `simvp/simvp6M`, seeds 42, 97, 27, split `ood-t_chopped` (9 runs).
