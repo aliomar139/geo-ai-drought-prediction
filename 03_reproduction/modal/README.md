@@ -32,3 +32,10 @@ Test on 4 published cubes, share of pixels that are usable in both or in neither
 
 - Built with the settings of the first set, the job gave exactly the scores of the Kaggle run at the 4 locations compared.
 - All 1,116 cubes were compared with their published test cubes (`cube_checks.csv`, 535,911 images): no missing image, and 98.8% agreement on usable pixels on average. It is below 95% at 20 locations, lowest 86.4%.
+
+## Local models and cloud mask (tasks A7 and A8)
+
+- `a7_local_models.py`, then `a7_table2.py`: Kalman filter, LightGBM and Prophet on a sample of pixels. It reads the climatology scores of A6 from the Modal volume to know which pixels are scored.
+- `a8_cloudmask.py`, then `a8_table1.py`: the published cloud mask on CloudSEN12.
+
+The commands are at the top of each script; results and checks are in [../README.md](../README.md).

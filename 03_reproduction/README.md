@@ -214,6 +214,46 @@ Share of samples (a location and land cover pair, 729 in total) where a model be
 ![R² of Contextformer-6M per location](figures/fig7a_map.png)
 ![R² of PredRNN per location and land cover](figures/fig8_landcover_maps.png)
 
+### Local time-series models, OOD-t (paper: Table 2), task A7
+
+Kalman filter, LightGBM and Prophet, trained on the history of one pixel and run with the authors' own functions. **These are scores on a sample:** 13,511 of the 2,112,698 scored forecasts (one pixel in one season).
+
+| Model | R² | RMSE | NSE | \|bias\| | Outperformance | RMSE, first 25 days |
+|---|---|---|---|---|---|---|
+| Kalman filter, paper | 0.41 | 0.19 | -0.57 | 0.13 | 27.0% | 0.16 |
+| Kalman filter, ours (sample) | 0.360 | 0.197 | -0.644 | 0.133 | 26.5% | 0.171 |
+| LightGBM, paper | 0.51 | 0.17 | -0.22 | 0.12 | 42.2% | 0.11 |
+| LightGBM, ours (sample) | 0.511 | 0.173 | -0.242 | 0.122 | 40.6% | 0.109 |
+| Prophet, paper | 0.57 | 0.16 | -0.05 | 0.11 | 60.6% | 0.13 |
+| Prophet, ours (sample) | 0.575 | 0.159 | -0.068 | 0.109 | 55.1% | 0.129 |
+
+- **Sample:** up to 20 random forecasts (seed 0) from each of the 729 pairs of location and land cover. The paper averages over these pairs first, so each keeps its weight.
+- **Check of the sample:** Contextformer-6M (seed 42) on the same forecasts gets R² 0.620 and RMSE 0.140 (all pixels: 0.618 and 0.141), and climatology 0.584 and 0.182 (0.582 and 0.181). Outperformance suffers more: over 40 other samples of this size, Contextformer gets 65.3% ± 0.8 on average, against 66.9% on all pixels.
+- **Match:** LightGBM and Prophet are within 0.025 of the paper on R², RMSE, NSE and |bias|, and LightGBM's outperformance is within 2 points. The ranking Prophet, LightGBM, Kalman is the same, and Prophet is still the strongest of the three.
+- **Gaps:** the Kalman filter has a lower R² (0.36 against 0.41), and Prophet's outperformance is 5.5 points lower. The sample accounts for only a part of the second gap. We cannot explain the rest. Possible causes we did not test are the rebuilt history of the pixels and the library versions, which the authors do not state.
+- **Weather:** the public cubes hold only 150 days of weather, so the history comes from E-OBS. Version 26.0e agrees with the published 2021 values after rounding (95 to 100% of the days, depending on the variable). It ends in June 2022, so 2022 comes from version 27.0e. On all days covered by a published cube, including every forecast period, the published values are used.
+- **Run:** 23 December 2026, Modal, about 30 minutes, about $3 of free credit, no failed forecast, with [modal/a7_local_models.py](modal/a7_local_models.py) and [modal/a7_table2.py](modal/a7_table2.py) (darts 0.24.0, LightGBM 3.3.5, Prophet 1.1.2). Values with intervals: [results/table2_local_models_sample.csv](results/table2_local_models_sample.csv).
+
+### Cloud mask on CloudSEN12 (paper: Table 1), task A8
+
+The authors' published cloud mask (UNet on red, green, blue and near-infrared) and the masks it is compared with, on the 975 test images of [CloudSEN12](https://huggingface.co/datasets/csaybar/CloudSEN12-high). Nothing was trained.
+
+| Mask | Precision (paper / ours) | Recall (paper / ours) | F1 (paper / ours) |
+|---|---|---|---|
+| Sen2Cor | 0.83 / 0.85 | 0.60 / 0.60 | 0.70 / 0.71 |
+| FMask | 0.85 / 0.86 | 0.85 / 0.85 | 0.85 / 0.86 |
+| KappaMask (L2A) | 0.74 / 0.75 | 0.88 / 0.87 | 0.81 / 0.81 |
+| UNet RGBNir | 0.91 / 0.95 | 0.90 / 0.91 | 0.90 / 0.93 |
+| UNet + Sen2Cor snow | 0.83 / 0.82 | 0.93 / 0.94 | 0.88 / 0.87 |
+| UNet 13 bands | 0.94 / not run | 0.92 / not run | 0.93 / not run |
+
+- **Definition:** the paper does not say how it computes these scores. We call a pixel faulty if it is thick cloud, thin cloud or shadow, and pool all pixels. We chose this among several definitions because it brings the three existing masks within 0.02 of the paper. We did not use the UNet rows for the choice.
+- **UNet + Sen2Cor snow:** a pixel is usable only if the UNet calls it clear and its Sen2Cor class is in the list used by the scoring code (1, 2, 4, 5, 6, 7). Dropping only the snow class gives 0.88 / 0.92 / 0.90, which is further from the paper.
+- **Gap:** the UNet alone scores higher than in the paper (F1 0.930, 95% interval 0.924 to 0.937, paper 0.90). We do not know why. Our numbers are for the published weights and the current public version of the dataset; the paper may have used others.
+- **Conclusion:** the paper's point holds. The UNet with four bands is clearly better than Sen2Cor and FMask, and adding the Sen2Cor classes finds more faulty pixels but removes more good ones.
+- **Not run:** the 13-band UNet, because the authors' download server did not respond. GreenEarthNet has only four bands, so that mask is not used in the dataset.
+- **Run:** 23 December 2026, Modal, 8 CPU cores, 3 minutes, with [modal/a8_cloudmask.py](modal/a8_cloudmask.py) and [modal/a8_table1.py](modal/a8_table1.py). Values: [results/table1_cloudmask.csv](results/table1_cloudmask.csv).
+
 ### Gaps to the paper
 
 Most values agree with the paper to its two decimals. Where they do not:
@@ -222,6 +262,9 @@ Most values agree with the paper to its two decimals. Where they do not:
 |---|---|---|---|---|
 | 3 | Contextformer, shuffled pixels, R² | 0.55 | 0.51 | The published config `contextformer/spatialshuffle` also sets `use_weather: False` and `predict_delta_max: True`, so it is not the 6M model with only the pixels shuffled. Run as published. |
 | 3 | Next-frame UNet, shuffled pixels, R² | 0.48 | 0.42 | The unshuffled next-frame UNet matches (0.51), and the published shuffle config differs from it only by `spatial_shuffle: True`. Unexplained; see the note on shuffling below. |
+| 2 | Kalman filter R² (sample) | 0.41 | 0.36 | Unexplained, see task A7. |
+| 2 | Prophet outperformance (sample) | 60.6% | 55.1% | Partly an effect of the sample, see task A7. |
+| 1 | UNet RGBNir F1 | 0.90 | 0.93 | Unexplained, see task A8. |
 | 4 | With cloud mask token, RMSE | 0.16 | 0.15 | R² matches. |
 | 4 | With last-pixel V̂0, RMSE | 0.15 | 0.14 | R² matches. |
 | 2 | PredRNN R² / SimVP \|bias\| | 0.62 / 0.09 | 0.616 / 0.095 | Gaps of 0.004 and 0.005, at the edge of the paper's rounding. |
@@ -278,6 +321,7 @@ Results go to `out/scores/<model>_<variant>_seed<seed>/<split>/`, with one line 
 - **Scoring:** the functions of the authors' `eval.py` are called unchanged from a short script, with 2 worker processes and without a comparison directory. Run as a script, `eval.py` starts 20 processes and expects climatology scores to compare against.
 - **Weights download:** fetched over 8 connections with `aria2c`, because a single connection to Zenodo is slow.
 - **Baselines (track A):** persistence ran on a laptop instead of Colab; the scoring functions are the authors', unchanged. Climatology and previous year use cubes rebuilt with `earthnet-minicuber` (commit `2e29d21`, Sentinel-2 from Microsoft Planetary Computer), not the authors' original cubes. Two options of the builder are turned off to match the published cubes, failed downloads are retried instead of being saved as blank pixels, and where tiles overlap the one covering most of the area is used. See [modal/README.md](modal/README.md) and, for the first set, [kaggle/README.md](kaggle/README.md).
+- **Local time-series models (track A):** scored on a sample of pixels, with rebuilt cubes and separately downloaded E-OBS weather. The authors' functions are unchanged.
 - **Track H on RunPod:** the environment is built with `uv` (Python 3.10) and the same pinned versions, plus `bottleneck` 1.3.7. Each config is copied with only `num_workers` (32 to 10) and, for Contextformer-16M, the test batch size (8 to 4) changed; neither affects the results. Scoring uses the authors' `eval.py` functions with 14 worker processes.
 - **SimVP, spatial shuffle:** the published config `simvp/spatialshuffle/seed=42.yaml` sets `encdec_filtersize: 3`, but the published checkpoint has 5 × 5 kernels and does not load with it. Our copy of the config sets 5 ([runpod/fix_simvp_shuffle.sh](runpod/fix_simvp_shuffle.sh)); nothing else is changed.
 

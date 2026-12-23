@@ -1,0 +1,7 @@
+mask,precision,recall,f1,f1_low,f1_high,paper_precision,paper_recall,paper_f1
+Sen2Cor,0.849,0.604,0.706,0.687,0.725,0.83,0.6,0.7
+FMask,0.864,0.846,0.855,0.842,0.867,0.85,0.85,0.85
+KappaMask,0.754,0.873,0.809,0.793,0.824,0.74,0.88,0.81
+UNet RGBNir,0.951,0.91,0.93,0.924,0.937,0.91,0.9,0.9
+UNet+Sen2CorSnow (as used in the scores),0.815,0.943,0.874,0.861,0.887,0.83,0.93,0.88
+UNet+snow class only,0.883,0.917,0.9,0.889,0.911,,,
