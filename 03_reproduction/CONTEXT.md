@@ -2,6 +2,8 @@
 
 One job: reproduce the paper's tables and figures with the authors' code, published weights and public data, and record every run.
 
+**Status: finished on 24 December 2026.** Every task in the plan is done except X2 (see below). `README.md` holds all results for the report.
+
 ## Inputs
 - Working: `REPRODUCTION_PLAN.md` (the tasks, owners, paper targets and done conditions; start from your task ID)
 - Working: `greenearthnet_oodt_reproduction.ipynb` (the working Colab pipeline: environment, downloads, inference, scoring)

@@ -30,7 +30,7 @@ Deadline: reproduction report due **12 January 2027**.
 | A6 | Climatology for OOD-s and OOD-st (Table 5) | A | 2 | **Done** on all 878 locations, run on Modal: within 0.01 of the paper (see `README.md`) |
 | A7 | Kalman filter, LightGBM, Prophet on a sample of cubes (Table 2) | A | 3 | **Done** on a sample of 13,511 forecasts from all locations: LightGBM and Prophet match except Prophet's outperformance, Kalman R² is 0.05 lower (see `README.md`) |
 | A8 | Cloud mask on CloudSEN12 (Table 1) | A | 3 | **Done** with the published weights, no training: 5 of 6 rows (see `README.md`) |
-| A9 | Carbon uptake (GPP) downstream task (Fig. 10), approximate | A | 3 | **Done as an approximation:** GPP from observed NDVI matches (R² 0.50, paper 0.53); GPP from the forecast does not (-2.04, paper 0.21), see `README.md` |
+| A9 | Carbon uptake (GPP) downstream task (Fig. 10), approximate | A | 3 | **Done as an approximation:** the error pattern over time matches the paper; R² is 0.74 from observed NDVI (paper 0.53) and 0.07 from the forecast (paper 0.21), see `README.md` |
 | X1 | EarthNet2021 models and retrained Earthformer (Table 2, 4 rows) | H (retrained Earthformer), A (the other three) | 3 | **Done**, all four rows match Table 2; the retrained Earthformer also matches Table 6 (see `README.md`) |
 | X2 | Weather-conditioning study, needs training (Fig. 6) | None | none | **Not done: too expensive.** 16 of the 18 models have no published weights and would have to be trained, for a rough estimate of $400 to $1,000 of GPU rental (section 5) |
 
