@@ -9,6 +9,7 @@ Nothing here is written by hand. The authors' scoring code wrote the `*_metrics_
 | `summary_oodt.csv`, `summary_oods.csv`, `summary_oodst.csv` | All runs on one test set, with mean and standard deviation over the seeds |
 | `outperformance_oodt.csv` | How often each model beats climatology, next to the paper's value |
 | `table1_cloudmask.csv`, `table2_local_models_sample.csv`, `fig10_carbon.csv` | Tasks A8, A7 and A9 |
+| `drought/` | Task E1 ([../findings/drought_check.md](../findings/drought_check.md)): weather and greenness per test cube, scores per location with and without weather, the offset evidence, and the six runs on the corrected 2022 cubes (`*_ood-t2022-offset-removed_metrics_en21x.csv`, 2022 seasons only) |
 
 Test sets: `ood-t` is known places in new years, `ood-s` new places, `ood-st` both. Models with a single published version have `seed0`; baselines have no seed.
 

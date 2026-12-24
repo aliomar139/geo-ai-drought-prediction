@@ -52,7 +52,7 @@ Climatology and previous year (task A3) were scored twice on all 238 locations a
 
 **Why the sets differ.** Since 25 January 2022, Sentinel-2 images carry an offset of +0.1 in reflectance. The published 2022 cubes still contain it, while the current builder removes it. The builder also got an option to enlarge images before the cloud mask, which our first set used. Both changes to the builder date from March 2023. Details and checks are in [modal/README.md](../modal/README.md).
 
-**Effect on the published test set.** With the offset, NDVI in the 2022 test cubes is lower than in earlier years for a technical reason, not because of the vegetation. Our second set repeats this on purpose, to reproduce the paper.
+**Effect on the published test set.** With the offset, NDVI in the 2022 test cubes is lower than in earlier years for a technical reason, not because of the vegetation. Our second set repeats this on purpose, to reproduce the paper. What the offset does to Contextformer's own scores is measured in [drought_check.md](drought_check.md).
 
 ## Video-prediction baselines, OOD-t (paper: Table 2), task H1
 

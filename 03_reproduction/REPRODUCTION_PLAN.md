@@ -2,7 +2,7 @@
 
 **All tasks are finished except X2, which we dropped because of its cost.** Nothing is waiting for anyone. The report is due on **12 January 2027**.
 
-Hadi's tasks start with H and needed a GPU. Ali's start with A: baselines, rebuilt data, scoring and figures. X tasks were optional and had no owner at first. What each task was, step by step, is in [task_details.md](task_details.md).
+Hadi's tasks start with H and needed a GPU. Ali's start with A: baselines, rebuilt data, scoring and figures. X tasks were optional and had no owner at first. E tasks go beyond the paper. What each task was, step by step, is in [task_details.md](task_details.md).
 
 | ID | Paper item | Owner | Status | Results |
 |---|---|---|---|---|
@@ -24,6 +24,7 @@ Hadi's tasks start with H and needed a GPU. Ali's start with A: baselines, rebui
 | A9 | Carbon uptake (GPP) downstream task (Fig. 10), approximate | A | **Done as an approximation:** the error pattern over time matches the paper; R² is 0.74 from observed NDVI (paper 0.53) and 0.07 from the forecast (paper 0.21) | [cloudmask_and_carbon.md](findings/cloudmask_and_carbon.md) |
 | X1 | EarthNet2021 models and retrained Earthformer (Table 2, 4 rows) | H (retrained Earthformer), A (the other three) | **Done**, all four rows match Table 2; the retrained Earthformer also matches Table 6 | [main_test.md](findings/main_test.md) |
 | X2 | Weather-conditioning study, needs training (Fig. 6) | None | **Not done: too expensive.** 16 of the 18 models have no published weights and would have to be trained, for a rough estimate of $400 to $1,000 of GPU rental (reasoning in [task_details.md](task_details.md), section 5) | [gaps.md](findings/gaps.md) |
+| E1 | Drought check on cropland, and what the 2022 Sentinel-2 offset does to the scores (not in the paper) | H | **Done** 24 December 2026: from March to September, weather helps Contextformer much more in the drier 2022 than in 2021; removing the 2022 offset raises its OOD-t RMSE from 0.141 to 0.151 | [drought_check.md](findings/drought_check.md) |
 
 The numbers above are summaries. [README.md](README.md) shows all results at a glance, and [findings/gaps.md](findings/gaps.md) lists where they differ from the paper.
 

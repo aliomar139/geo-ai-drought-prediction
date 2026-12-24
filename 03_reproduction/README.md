@@ -20,6 +20,7 @@ R² says how well the predicted ups and downs follow the real ones (1 is perfect
 | Figs. 3, 5, 7, 8 | Example forecast, seasons, maps | Mostly. Same patterns; one detail of Fig. 7 is not clear in ours | [figures.md](findings/figures.md) |
 | Fig. 10 | Carbon uptake of a meadow | Partly. Same error pattern, different R² | [cloudmask_and_carbon.md](findings/cloudmask_and_carbon.md) |
 | Fig. 6 | Ways of feeding weather into the models | Not done: training 16 models costs roughly $400 to $1,000 | [gaps.md](findings/gaps.md) |
+| Not in the paper | Whether weather matters more in the dry 2022 season, and the 2022 image offset | Weather helps much more in 2022; with the offset removed, RMSE on the main test is 0.151, not 0.141 | [drought_check.md](findings/drought_check.md) |
 
 Before you quote a number in the report, check [gaps.md](findings/gaps.md): it lists every value that differs from the paper and what we know about why.
 
