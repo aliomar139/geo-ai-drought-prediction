@@ -1,6 +1,7 @@
 #!/bin/bash
 # Offset check (not in the paper): remove the processing-baseline offset from the 2022 OOD-t cubes, run the six
-# Contextformer runs of the drought check on them, and score them. Run after drought.sh. Usage: bash fix22.sh
+# Contextformer runs of the drought check on them, score them, then run figures/drought_cropland.py
+# (copied next to the other scripts). Run after drought.sh. Usage: bash fix22.sh
 ROOT=/workspace/geo; PY=$ROOT/env/bin/python; OUT=$ROOT/out; cd $ROOT
 mkdir -p $OUT/drought $OUT/logs
 $PY fix_offset_2022.py data/greenearthnet/ood-t_chopped data_fix/greenearthnet/ood-t_chopped $OUT/drought/offset_evidence.csv > $OUT/logs/fix_offset.log 2>&1
@@ -16,3 +17,5 @@ while read -r MODEL VARIANT SEED; do
   rm -rf $OUT/preds_fix22/$NAME
 done < runs_drought.txt
 echo "$(date -u '+%F %T') fix22 finished" >> $OUT/runs.log
+$PY drought_cropland.py data/greenearthnet/ood-t_chopped $OUT/scores $OUT/scores_fix22 $OUT/drought > $OUT/drought/analysis.log 2>&1
+echo "$(date -u '+%F %T') drought analysis exit=$?" >> $OUT/runs.log
