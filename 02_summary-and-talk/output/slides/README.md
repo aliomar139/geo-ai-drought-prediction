@@ -1,0 +1,23 @@
+# Presentation, 29 December 2026
+
+Five-minute presentation of Benson et al., CVPR 2024, *Multi-modal learning for geospatial
+vegetation forecasting*, built on the LU Teaching Slides design system (`assets/lu.css`,
+`assets/lu-deck.js`) from
+[ahmabboud/course_data_science_for_conversational_ai](https://github.com/ahmabboud/course_data_science_for_conversational_ai).
+
+| File | What it is |
+|---|---|
+| `index.html` | The deck. Open it in a browser. It needs no server |
+| `slides.pdf` | The same 14 slides as a PDF, the fallback if the browser fails |
+| `handout-with-notes.pdf` | Each slide with its speaker notes under it |
+| `assets/img/` | Figures 1 to 5 and Table 2, cropped from the arXiv PDF of the paper |
+
+Slides 1 to 9 are the talk, planned at 4 minutes 45 seconds. They cover the six points of the
+course guidelines: motivation, method, workflow, setup and data, findings, limitations.
+Slides 10 to 14 are backup for questions: Figure 3, Tables 4 and 5 with Figure 5, and the full Table 2.
+Every number on the slides comes from the paper.
+
+Keys in the browser: right arrow for the next slide, `P` for the presenter view with notes and a
+timer, `O` for the contents (to jump to a backup slide), `F` for full screen, `?` for all keys.
+The fonts come from Google Fonts. Without a connection the deck falls back to Georgia and the
+system sans, and the layout still holds.

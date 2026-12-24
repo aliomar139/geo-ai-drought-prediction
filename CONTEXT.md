@@ -5,7 +5,7 @@ We choose a paper, explain it in our own words, reproduce its results, and repor
 | Stage | Job | Due | Status |
 |---|---|---|---|
 | [01_paper-selection](01_paper-selection/CONTEXT.md) | Choose the paper and say why | 15 Dec 2026 | Done, approved |
-| [02_summary-and-talk](02_summary-and-talk/CONTEXT.md) | Summary in our own words, 5-minute talk | **29 Dec 2026** | **Next up**, not written yet |
+| [02_summary-and-talk](02_summary-and-talk/CONTEXT.md) | Summary in our own words, 5-minute talk | **29 Dec 2026** | **Next up**: slides in `02_summary-and-talk/output/slides/`, summary not written yet |
 | [03_reproduction](03_reproduction/CONTEXT.md) | Run the paper's experiments again | Feeds stage 04 | Done on 24 Dec 2026, except Fig. 6 (task X2, too expensive) |
 | `04_report` | LaTeX report on the reproduction | 12 Jan 2027 | Not started. Create the folder when the writing starts; its input is `03_reproduction/README.md` and `03_reproduction/findings/` |
 

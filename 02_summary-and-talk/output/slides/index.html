@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Built on the LU Teaching Slides design system (assets/lu.css, assets/lu-deck.js),
+     from github.com/ahmabboud/course_data_science_for_conversational_ai. Open this file in a browser.
+     Keys: right arrow next, P presenter view with notes and timer, O contents, F fullscreen, ? all shortcuts.
+     Figures are cropped from Benson et al., CVPR 2024 (arXiv 2303.16198v2). -->
+<title>Multi-modal learning for geospatial vegetation forecasting · Paper presentation</title>
+<meta name="description" content="Five-minute presentation of Benson et al., CVPR 2024: the GreenEarthNet dataset and the Contextformer model for forecasting vegetation greenness.">
+<meta name="theme-color" content="#96122B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lu.css?v=1.3.2">
+<style>
+  .slide sup { font-size: var(--lu-t-caption); line-height: 0; }
+  .lu-table--dense th, .lu-table--dense td { padding: var(--lu-s2) var(--lu-s4); }
+  .lu-table th { white-space: nowrap; }
+</style>
+</head>
+
+<body
+  data-deck-id="greenearthnet-talk"
+  data-course="GeoAI in Agriculture"
+  data-session="Paper presentation: GreenEarthNet and Contextformer"
+  data-duration="5"
+  data-app-root="./"
+  data-unit="Hadi Ghazi, Ali Omar and Abdallah Al Mestrah · 29 December 2026">
+
+<a class="lu-skip" href="#slide-2">Skip to the first content slide</a>
+
+<div class="deck">
+<div class="deck__stage">
+
+<!-- 01 TITLE -->
+<section class="slide slide--night" data-chrome="none" data-label="Title" data-section="Opening" data-minutes="0.2">
+  <div class="slide__body" style="justify-content:space-between">
+    <div class="lu-row" style="justify-content:space-between;align-items:flex-start">
+      <div class="lu-tag lu-tag--red" style="background:transparent;color:#FF9AA7;border-color:#96122B">Paper presentation</div>
+      <div class="lu-tag lu-tag--red" style="background:transparent;color:#FF9AA7;border-color:#96122B">Crop water stress / drought</div>
+    </div>
+    <div class="lu-stack">
+      <div class="lu-eyebrow">Benson et al. · CVPR 2024</div>
+      <h1 class="lu-display" style="max-width:24ch">Multi-modal learning for geospatial vegetation forecasting</h1>
+      <p class="lu-lead" style="max-width:48ch">Forecasting how green the land will be over the next 100 days, from satellite images, weather and elevation.</p>
+    </div>
+    <div class="lu-row" style="justify-content:space-between;font-size:var(--lu-t-caption);color:var(--lu-on-night-2)">
+      <span>Hadi Ghazi, Ali Omar and Abdallah Al Mestrah</span>
+      <span>GeoAI in Agriculture · Dr. Ali J. Ghandour · 29 December 2026</span>
+    </div>
+  </div>
+  <template data-notes><p>Ten seconds. Say the title, the venue and the team. The paper brings two things: a dataset, GreenEarthNet, and a model, the Contextformer.</p></template>
+</section>
+
+<!-- 02 MOTIVATION -->
+<section class="slide" data-label="Motivation" data-section="Motivation" data-minutes="0.6">
+  <div class="lu-eyebrow">Motivation</div>
+  <h2 class="lu-h1" style="max-width:40ch">How will this field react to the weather to come?</h2>
+  <div class="lu-split lu-split--wide-right" style="margin-top:var(--lu-s3)">
+    <ul class="lu-list">
+      <li><b>NDVI</b> is a greenness index from red and near-infrared light. Healthy plants score high.</li>
+      <li>Farmers want to know how their fields will react to a weather scenario.</li>
+      <li>Aid groups need to know how a drought will hit herding communities.</li>
+      <li>Earlier field-scale models aimed at realistic images, not at how vegetation changes.</li>
+    </ul>
+    <figure class="lu-figure" style="align-items:center;"><img src="assets/img/fig1-overview.png" alt="Figure 1 of the paper. A box of inputs (past satellite images, a block of weather series, an elevation map) points to a green box named Contextformer, which points to a box of future vegetation maps. On the right, a dark map of Europe with red training locations, yellow OOD-t test locations and teal OOD-st test locations." style="display:block;width:auto;height:auto;max-width:100%;max-height:400px;border-radius:var(--lu-r3)"><figcaption>Figure 1 of the paper. The map shows where the data comes from.</figcaption></figure>
+  </div>
+  <template data-notes><p>Thirty-five seconds. Start with the question in the title, then go down the list. Point at the three inputs in the figure, then at the output.</p><p>Possible question: why not use global products such as MODIS? The paper says coarse pixels hide what happens inside them, for example two neighbouring fields with different crops, or a north and a south slope reacting differently to drought.</p><p>The earlier benchmark, EarthNet2021, judged models on how realistic the predicted images looked. It also had a faulty cloud mask and no climatology baseline.</p></template>
+</section>
+
+<!-- 03 METHOD -->
+<section class="slide" data-label="Method: the Contextformer" data-section="Method" data-minutes="1">
+  <div class="lu-eyebrow">Proposed method · Figure 2 of the paper</div>
+  <h2 class="lu-h1" style="max-width:34ch">Contextformer: space first, then time</h2>
+  <img src="assets/img/fig2-contextformer.png" alt="Figure 2 of the paper. Satellite images of the historical period, each cut into a grid of patches, go through yellow vision encoder boxes. Masks and a temporal encoding are applied, the weather passes through a meteo encoder and is added, and a long green temporal transformer box processes every patch. On the right, red delta decoder boxes produce changes that are added to the last cloud-free NDVI, giving 20 future maps." style="display:block;flex:none;height:350px;width:auto;max-width:100%;margin:var(--lu-s1) auto 0">
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--lu-s6);margin-top:var(--lu-s4)">
+    <p class="lu-sub"><b>1 · Vision encoder.</b> A pretrained <b>Pyramid Vision Transformer</b> reads each image in 4 x 4 pixel patches.</p>
+    <p class="lu-sub"><b>2 · Temporal transformer.</b> Follows each patch over 30 time steps, with the weather added at every step.</p>
+    <p class="lu-sub"><b>3 · Delta decoder.</b> Starts from the last cloud-free NDVI and predicts only the change.</p>
+  </div>
+  <template data-notes><p>One minute. Walk the figure from left to right, then name the three parts written under it.</p><p>Why split space and time? The paper says spatial context matters, but it does not change much over time. Keeping only 4 x 4 pixels in the temporal part cuts the memory cost by 16 times.</p><p>Why predict the change? Vegetation mostly stays as it was, so the change is small and easier to learn. In the ablation (Table 4), this step raises the outperformance score from 62.3% to 65.1%.</p><p>The model is small: 6.1 million parameters.</p></template>
+</section>
+
+<!-- 04 WORKFLOW -->
+<section class="slide" data-label="Implementation workflow" data-section="Method" data-minutes="0.55">
+  <div class="lu-eyebrow">Implementation workflow</div>
+  <h2 class="lu-h1" style="max-width:34ch">From a minicube to a 100-day forecast</h2>
+  <ul class="lu-pipeline" style="margin-top:var(--lu-s5)">
+    <li><span class="lu-pipeline__n">01</span><span class="lu-pipeline__t">Minicube</span><span class="lu-pipeline__d">128 x 128 pixels at 20 m, 2.56 km wide</span></li>
+    <li><span class="lu-pipeline__n">02</span><span class="lu-pipeline__t">Inputs</span><span class="lu-pipeline__d">10 past images, one every 5 days, 150 days of weather, elevation</span></li>
+    <li><span class="lu-pipeline__n">03</span><span class="lu-pipeline__t">Cloud mask</span><span class="lu-pipeline__d">A UNet marks clouds and shadows, cloudy patches are dropped</span></li>
+    <li data-state="active"><span class="lu-pipeline__n">04</span><span class="lu-pipeline__t">Contextformer</span><span class="lu-pipeline__d">Encoders, temporal transformer, delta decoder</span></li>
+    <li><span class="lu-pipeline__n">05</span><span class="lu-pipeline__t">Forecast</span><span class="lu-pipeline__d">20 NDVI maps, one every 5 days, 100 days ahead</span></li>
+  </ul>
+  <div class="lu-split" style="margin-top:var(--lu-s6)">
+    <div class="lu-callout lu-callout--concept">
+      <span class="lu-callout__label">Training</span>
+      <p class="lu-sub">The loss is the squared error on clear, vegetated pixels only. Patches are hidden at random during training, so the model learns to work with gaps.</p>
+    </div>
+    <div class="lu-callout lu-callout--neutral">
+      <span class="lu-callout__label">Tools</span>
+      <p class="lu-sub">PyTorch, the AdamW optimizer, Nvidia A40 and A100 GPUs. The code and the trained weights are public.</p>
+    </div>
+  </div>
+  <template data-notes><p>Thirty-five seconds. A minicube is one small square of land seen over time. Go through the five steps in order.</p><p>Possible question: what weather? E-OBS, interpolated from stations over Europe: daily rain, temperature (mean, minimum, maximum), sea-level pressure, wind, humidity and radiation.</p><p>Possible question: why a new cloud mask? The old Sen2Cor mask missed clouds. Their UNet reaches an F1 score of 0.90, against 0.70 for Sen2Cor (Table 1).</p><p>At test time the model never sees future images. It sees only the past images and the weather.</p></template>
+</section>
+
+<!-- 05 SETUP AND DATA -->
+<section class="slide" data-label="Experimental setup and data" data-section="Setup" data-minutes="0.65">
+  <div class="lu-eyebrow">Experimental setup and datasets</div>
+  <h2 class="lu-h1" style="max-width:34ch">GreenEarthNet: Europe, 2017 to 2022</h2>
+  <div class="lu-split lu-split--wide-left" style="margin-top:var(--lu-s3)">
+    <table class="lu-table">
+      <thead><tr><th>Split</th><th>Minicubes</th><th>Years</th><th>What it tests</th></tr></thead>
+      <tbody>
+        <tr><td>Train</td><td>23,816</td><td>2017 to 2020</td><td>Used for training</td></tr>
+        <tr><td>Val</td><td>245</td><td>2020</td><td>Early stopping</td></tr>
+        <tr><td><b>OOD-t</b>, main test</td><td>Val places</td><td>2021 to 2022</td><td>New years</td></tr>
+        <tr><td>OOD-s</td><td>800</td><td>2017 to 2019</td><td>New regions</td></tr>
+        <tr><td>OOD-st</td><td>OOD-s places</td><td>2021 to 2022</td><td>New regions and years</td></tr>
+      </tbody>
+      <caption>Each place is forecast four times a year, from March, May, July and September.</caption>
+    </table>
+    <dl class="lu-defs">
+      <dt>R<sup>2</sup></dt><dd>Does the forecast follow the ups and downs?</dd>
+      <dt>RMSE</dt><dd>Typical size of the error</dd>
+      <dt>NSE</dt><dd>Skill against always guessing the mean</dd>
+      <dt>|bias|</dt><dd>Average over- or under-prediction</dd>
+      <dt>Outperf.</dt><dd>Share of minicubes where the model beats <b>climatology</b>, the normal year</dd>
+    </dl>
+  </div>
+  <template data-notes><p>Forty seconds. OOD means out of distribution: data the model did not see in training. OOD-t is the main test set, the same places as validation but in later years.</p><p>Climatology is the average seasonal NDVI cycle of each pixel. A model beats it on a minicube when it is better on at least 3 of the 4 metrics.</p><p>Scores are computed per pixel on clear days, only for cropland, grassland, forest and shrubland, then averaged over the land-cover classes.</p><p>Baselines: persistence, previous year, climatology, three local time series models (Kalman filter, LightGBM, Prophet), the top three EarthNet2021 models, and ConvLSTM, Earthformer, PredRNN and SimVP retrained by the authors.</p></template>
+</section>
+
+<!-- 06 RESULTS -->
+<section class="slide" data-label="Key findings: main results" data-section="Findings" data-minutes="0.7">
+  <div class="lu-eyebrow">Key findings</div>
+  <h2 class="lu-h1" style="max-width:34ch">The first models to beat the normal year</h2>
+  <div class="lu-split" style="margin-top:var(--lu-s3);grid-template-columns:minmax(0,8fr) minmax(0,4fr)">
+    <table class="lu-table lu-table--dense">
+      <thead><tr><th>Model</th><th>R<sup>2</sup> ↑</th><th>RMSE ↓</th><th>NSE ↑</th><th>Outperf. ↑</th></tr></thead>
+      <tbody>
+        <tr><td>Persistence</td><td>0.00</td><td>0.23</td><td>-1.28</td><td>21.8%</td></tr>
+        <tr><td>Climatology</td><td>0.58</td><td>0.18</td><td>-0.34</td><td>n.a.</td></tr>
+        <tr><td>Prophet, best local model</td><td>0.57</td><td>0.16</td><td>-0.05</td><td>60.6%</td></tr>
+        <tr><td>SG-ConvLSTM, best of EarthNet2021</td><td>0.53</td><td>0.19</td><td>-0.33</td><td>45.8%</td></tr>
+        <tr><td>PredRNN</td><td>0.62</td><td>0.15</td><td>0.03</td><td>64.7%</td></tr>
+        <tr><td>SimVP</td><td>0.60</td><td>0.15</td><td>0.03</td><td>64.1%</td></tr>
+        <tr><td><b>Contextformer</b></td><td><b>0.62</b></td><td><b>0.14</b></td><td><b>0.09</b></td><td><b>66.8%</b></td></tr>
+      </tbody>
+      <caption>From Table 2 of the paper, on the OOD-t test set. Mean of three training runs.</caption>
+    </table>
+    <div class="lu-stack">
+      <div class="lu-callout lu-callout--concept">
+        <span class="lu-callout__label">Contextformer</span>
+        <p class="lu-sub">Best or tied best on every metric. It has 6.1 million parameters.</p>
+      </div>
+      <div class="lu-callout lu-callout--neutral">
+        <span class="lu-callout__label">First 25 days</span>
+        <p class="lu-sub">The error is smallest early on: RMSE 0.08, against 0.14 over all 100 days.</p>
+      </div>
+    </div>
+  </div>
+  <template data-notes><p>Forty-five seconds. Read one row at a time: persistence, then climatology, then the Contextformer. The point is the last column: the share of minicubes where the model beats the normal year.</p><p>The paper says the models trained in this study are the first to beat climatology. For the top three models the difference to climatology is significant (Wilcoxon test, alpha 0.001).</p><p>Possible question: why do the EarthNet2021 models do badly? The paper's reading is that they were built for realistic images and trained with a faulty cloud mask.</p><p>The full Table 2 is in the backup slides.</p></template>
+</section>
+
+<!-- 07 WEATHER AND SPACE -->
+<section class="slide" data-label="Key findings: weather and space" data-section="Findings" data-minutes="0.45">
+  <div class="lu-eyebrow">Key findings</div>
+  <h2 class="lu-h1" style="max-width:34ch">Weather and spatial context both help</h2>
+  <div class="lu-split lu-split--wide-right" style="margin-top:var(--lu-s3)">
+    <ul class="lu-list">
+      <li>With weather (blue) beats without (orange) on every metric, for all four models.</li>
+      <li>Shuffling the pixels removes spatial context. The Contextformer's R<sup>2</sup> falls from 0.62 to 0.55, PredRNN's from 0.62 to 0.45.</li>
+      <li>A 1x1 LSTM sees one pixel at a time, so shuffling does not change it.</li>
+    </ul>
+    <figure class="lu-figure" style="align-items:center;"><img src="assets/img/fig4-weather.png" alt="Figure 4 of the paper. Four bar charts for R squared, RMSE, NSE and absolute bias. For each of ConvLSTM, PredRNN, SimVP and Contextformer, a blue bar with weather and an orange bar without. Blue is better in every panel." style="display:block;width:auto;height:auto;max-width:100%;max-height:440px"><figcaption>Figure 4 of the paper. Blue: with weather. Orange: without.</figcaption></figure>
+  </div>
+  <template data-notes><p>Twenty-five seconds. Point at one pair of bars, for example the ConvLSTM in the NSE panel, where the gap is largest.</p><p>The shuffling numbers come from Table 3 of the paper. The weather link matters for our topic: it is how the model responds to a dry or a wet scenario.</p></template>
+</section>
+
+<!-- 08 LIMITATIONS -->
+<section class="slide" data-label="Limitations" data-section="Limitations" data-minutes="0.55">
+  <div class="lu-eyebrow">Limitations</div>
+  <h2 class="lu-h1" style="max-width:34ch">What the approach cannot do yet</h2>
+  <ul class="lu-list" style="margin-top:var(--lu-s4);max-width:62ch">
+    <li>The gain over the normal year is modest: R<sup>2</sup> 0.62 against 0.58.</li>
+    <li>In new regions the margin shrinks: 0.54 against 0.50 on OOD-s.</li>
+    <li>Harvest, mowing and fires cannot be predicted from the weather.</li>
+    <li>It uses observed weather. A real forecast would have to use uncertain weather forecasts.</li>
+    <li>Forecasts get smoother further ahead, and the data covers Europe only.</li>
+  </ul>
+  <template data-notes><p>Thirty-five seconds. All five points come from the paper itself, mostly section 4.5. The weather point is the one to stress: the model was given the weather that really happened.</p><p>Possible question: would a bigger model help? No. A 16 million parameter version did not improve, so the paper says more data is needed.</p><p>Possible question: could it work in Lebanon? The minicube tool works anywhere, but the E-OBS weather covers Europe only, so another weather source would be needed and the model retrained or fine-tuned.</p></template>
+</section>
+
+<!-- 09 THANK YOU -->
+<section class="slide slide--night" data-chrome="none" data-label="Thank you" data-section="Close" data-minutes="0.05">
+  <div class="slide__body lu-center" style="gap:var(--lu-s5)">
+    <div class="lu-eyebrow">Benson et al., CVPR 2024</div>
+    <h2 class="lu-display-xl" style="max-width:20ch">Thank you</h2>
+    <p class="lu-lead" style="max-width:46ch">Questions? Code and trained weights: github.com/vitusbenson/greenearthnet</p>
+  </div>
+  <template data-notes><p>Leave this slide up during questions. The backup slides follow, for questions about the example forecast, the ablations, the seasons and the full results table.</p></template>
+</section>
+
+<!-- 10 BACKUP DIVIDER -->
+<section class="slide slide--night" data-chrome="none" data-label="Backup slides" data-section="Backup" data-minutes="0">
+  <div class="slide__body lu-center" style="gap:var(--lu-s5)">
+    <div class="lu-eyebrow">For questions</div>
+    <h2 class="lu-display-xl" style="max-width:20ch">Backup slides</h2>
+    <p class="lu-lead" style="max-width:46ch">More figures and tables from the paper.</p>
+  </div>
+  <template data-notes><p>Not part of the five minutes. Press O to jump straight to one of these during questions.</p></template>
+</section>
+
+<!-- 11 BACKUP: EXAMPLE FORECAST -->
+<section class="slide" data-label="Backup: an example forecast" data-section="Backup" data-minutes="0">
+  <div class="lu-eyebrow">Backup · Figure 3</div>
+  <h2 class="lu-h1" style="max-width:36ch">One forecast, near Oradea in Romania</h2>
+  <figure class="lu-figure" style="align-items:center;margin-top:var(--lu-s2)"><img src="assets/img/fig3-example.png" alt="Figure 3 of the paper. Top left, a plot of NDVI over time from March to August 2021, with observed values as circles and the forecast as a line with a shaded band. Bottom left, ten true-colour context images, some cloudy. Right, rows of small maps: the difference between target and prediction, the predicted NDVI maps, and the observed target maps with cloudy parts left white." style="display:block;width:auto;height:auto;max-width:100%;max-height:430px"><figcaption>Figure 3 of the paper. Left: NDVI over time and the past images. Right: target minus prediction, the forecast maps, and the observed maps.</figcaption></figure>
+  <template data-notes><p>The model follows the season of each crop field. White squares are cloudy days, which the cloud mask removes. Further ahead the forecast gets smoother.</p></template>
+</section>
+
+<!-- 12 BACKUP: ABLATIONS -->
+<section class="slide" data-label="Backup: what each part adds" data-section="Backup" data-minutes="0">
+  <div class="lu-eyebrow">Backup · Table 4</div>
+  <h2 class="lu-h1" style="max-width:36ch">What each part of the model adds</h2>
+  <table class="lu-table lu-table--dense" style="margin-top:var(--lu-s4);max-width:1100px">
+    <thead><tr><th>Version</th><th>R<sup>2</sup> ↑</th><th>RMSE ↓</th><th>Outperf. ↑</th></tr></thead>
+    <tbody>
+      <tr><td>MLP vision encoder</td><td>0.58</td><td>0.15</td><td>58.3%</td></tr>
+      <tr><td>PVT encoder, frozen</td><td>0.57</td><td>0.17</td><td>46.1%</td></tr>
+      <tr><td>PVT encoder, trained further</td><td>0.62</td><td>0.15</td><td>62.3%</td></tr>
+      <tr><td>PVT + cloud mask token</td><td>0.61</td><td>0.16</td><td>61.8%</td></tr>
+      <tr><td>PVT + learned starting NDVI</td><td>0.62</td><td>0.16</td><td>60.6%</td></tr>
+      <tr><td>PVT + last cloud-free pixel as start</td><td>0.62</td><td>0.15</td><td>65.1%</td></tr>
+      <tr><td><b>Contextformer-6M</b>: PVT + mask token + last pixel</td><td><b>0.62</b></td><td><b>0.14</b></td><td><b>66.8%</b></td></tr>
+      <tr><td>Contextformer-16M</td><td>0.61</td><td>0.14</td><td>67.3%</td></tr>
+    </tbody>
+    <caption>From Table 4 of the paper, on the OOD-t test set. Each PVT row adds one part to the trained PVT encoder.</caption>
+  </table>
+  <template data-notes><p>Training the pretrained encoder further beats freezing it. Starting from the last cloud-free pixel is the best start. The cloud mask token helps only on top of that start. The bigger model gains almost nothing.</p></template>
+</section>
+
+<!-- 13 BACKUP: SEASONS AND NEW PLACES -->
+<section class="slide" data-label="Backup: seasons and new places" data-section="Backup" data-minutes="0">
+  <div class="lu-eyebrow">Backup · Figure 5 and Table 5</div>
+  <h2 class="lu-h1" style="max-width:36ch">Skill by season, and in new places</h2>
+  <div class="lu-split lu-split--wide-right" style="margin-top:var(--lu-s3)">
+    <table class="lu-table">
+      <thead><tr><th>Test set</th><th>Model</th><th>R<sup>2</sup> ↑</th><th>RMSE ↓</th></tr></thead>
+      <tbody>
+        <tr><td>OOD-s</td><td>Climatology</td><td>0.50</td><td>0.15</td></tr>
+        <tr><td>OOD-s</td><td><b>Contextformer</b></td><td><b>0.54</b></td><td><b>0.15</b></td></tr>
+        <tr><td>OOD-st</td><td>Climatology</td><td>0.56</td><td>0.19</td></tr>
+        <tr><td>OOD-st</td><td><b>Contextformer</b></td><td><b>0.58</b></td><td><b>0.14</b></td></tr>
+      </tbody>
+      <caption>From Table 5 of the paper: new regions (OOD-s), and new regions in new years (OOD-st).</caption>
+    </table>
+    <figure class="lu-figure" style="align-items:center;"><img src="assets/img/fig5-seasons.png" alt="Figure 5 of the paper. Box plots of R squared per prediction season (MAM, MJJ, JAS, SON) for cropland, grassland, forest and shrubland, with 2021 in blue and 2022 in orange." style="display:block;width:auto;height:auto;max-width:100%;max-height:440px"><figcaption>Figure 5 of the paper: R<sup>2</sup> per season and land cover, 2021 in blue, 2022 in orange.</figcaption></figure>
+  </div>
+  <template data-notes><p>Years differ a lot. 2022 was predicted better until September, then 2021. The first half of the season is easier than the second, which the paper links to harvest, mowing and fires.</p></template>
+</section>
+
+<!-- 14 BACKUP: FULL TABLE 2 -->
+<section class="slide" data-label="Backup: full results table" data-section="Backup" data-minutes="0">
+  <div class="lu-eyebrow">Backup · Table 2</div>
+  <h2 class="lu-h1" style="max-width:36ch">All models on the main test set</h2>
+  <figure class="lu-figure" style="align-items:center;margin-top:var(--lu-s2)"><img src="assets/img/table2-full.png" alt="Table 2 of the paper. Results of 13 models in four groups: non-ML baselines, local time series models, EarthNet2021 models, and models trained in this study, with columns R squared, RMSE, NSE, absolute bias, outperformance of climatology, RMSE over 25 days, and number of parameters." style="display:block;width:auto;height:auto;max-width:100%;max-height:460px"><figcaption>Table 2 of the paper, cropped from the PDF.</figcaption></figure>
+  <template data-notes><p>Groups from top to bottom: non-ML baselines, local time series models, models from the EarthNet2021 challenge, and models trained in this study. Only the last group beats climatology on most minicubes.</p></template>
+</section>
+
+</div><!-- /stage -->
+</div><!-- /deck -->
+
+<script src="assets/lu-deck.js?v=1.3.0" defer></script>
+</body>
+</html>
