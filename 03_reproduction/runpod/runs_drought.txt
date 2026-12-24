@@ -1,0 +1,6 @@
+contextformer contextformer6M 42
+contextformer noweather 42
+contextformer contextformer6M 97
+contextformer noweather 97
+contextformer contextformer6M 27
+contextformer noweather 27
