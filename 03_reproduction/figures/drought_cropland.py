@@ -32,6 +32,7 @@ RUNS = {"weather": "contextformer_contextformer6M_seed{}", "no weather": "contex
 SEEDS = (42, 97, 27)
 CONTEXT_DAYS = 50  # 150 daily steps: 50 context days, then the 100-day target period
 MIN_DAYS = 95  # days with E-OBS values needed in the target period
+MIN_CROP_OBS = 1000  # clear cropland pixel observations needed for a cube's mean NDVI
 INK, MUTED, GRID = "#191919", "#666666", "#e7e7e7"
 BLUE, ORANGE = "#257de0", "#f47230"
 
@@ -57,7 +58,8 @@ def cube_stats(path):
         "n_days": int(ds.sizes["time"]), "rain_days": int(rain.count()), "tmax_days": int(tmax.count()),
         "rain_mm": float(rain.sum()) if int(rain.count()) >= MIN_DAYS else np.nan,
         "tmax_c": float(tmax.mean()) if int(tmax.count()) >= MIN_DAYS else np.nan,
-        "crop_share": float(crop.mean()), "ndvi_crop_obs": float(ndvi_crop.mean(skipna=True)),
+        "crop_share": float(crop.mean()),
+        "ndvi_crop_obs": float(ndvi_crop.mean()) if int(ndvi_crop.count()) >= MIN_CROP_OBS else np.nan,
         "crop_clear_obs": int(ndvi_crop.count()),
     }
     ds.close()
