@@ -10,5 +10,6 @@ What each figure shows, and how it compares with the paper, is in [../findings/f
 | `fig9_outperformance.png` ([main_test.md](../findings/main_test.md)) | `fig9_outperformance.py` | Output of `../local/run_outperformance.py` |
 | `fig10_carbon.png` ([cloudmask_and_carbon.md](../findings/cloudmask_and_carbon.md)) | `fig10_carbon.py` | Tower data and `../modal/a9_carbon.py` output, both in `data/icos/` |
 | none, prints numbers | `fig10_paper_check.py` | The paper's PDF; reads the authors' curves out of Fig. 10 |
+| `drought_cropland.png` ([drought_check.md](../findings/drought_check.md)) | `drought_cropland.py` | Test cubes and per-pixel scores on a pod (`../runpod/fix22.sh`); `--plot` redraws it from `../results/drought/` |
 
 "On Drive" means the shared folder `greenearthnet-repro/`.

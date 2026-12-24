@@ -13,6 +13,7 @@ Part 3, the same location and season in both years (cropland): how the change in
 relates to the change in each model's bias and in observed greenness.
 
 Usage: python drought_cropland.py DATA_DIR SCORES_DIR FIX_SCORES_DIR OUT_DIR
+       python drought_cropland.py --plot OUT_DIR   (figure only, from the CSV files in OUT_DIR)
   DATA_DIR        the published ood-t_chopped folder (one subfolder per target season, e.g. JAS22)
   SCORES_DIR      holds contextformer_contextformer6M_seed{42,97,27}/ood-t_chopped and
                   contextformer_noweather_seed{42,97,27}/ood-t_chopped (score.py output, published cubes)
@@ -173,10 +174,17 @@ def main(data_dir, scores_dir, fix_dir, out):
     pair.to_csv(out / "drought_paired_summary.csv", index=False, float_format="%.4f")
     print("\nPart 3, cropland, same location and season, 2022 minus 2021\n", pair.round(3).to_string(index=False))
 
-    # figure: rainfall, then cropland R² and bias with and without weather (2022 offset removed)
+    plot(out)
+
+
+def plot(out):
+    """Rainfall per season and year, then cropland R² and bias with and without weather (2022 offset removed).
+    Reads only the CSV files written by main(), so it can be rerun without the cubes: --plot OUT_DIR."""
+    wx = pd.read_csv(out / "drought_sites.csv")
+    gain = pd.read_csv(out / "drought_weather_gain.csv")
     plt.rcParams.update({"font.size": 9.5, "text.color": INK, "axes.labelcolor": MUTED, "xtick.color": MUTED,
                          "ytick.color": MUTED, "axes.edgecolor": GRID})
-    fig, axes = plt.subplots(1, 3, figsize=(12.5, 3.7))
+    fig, axes = plt.subplots(1, 3, figsize=(12.5, 4.1))
     ax = axes[0]
     for k, (year, color) in enumerate([(2021, BLUE), (2022, ORANGE)]):
         vals = [wx[(wx.season_code == s) & (wx.year == year)].rain_mm.dropna().values for s in SEASONS]
@@ -187,27 +195,32 @@ def main(data_dir, scores_dir, fix_dir, out):
     ax.set(xticks=range(4), xticklabels=SEASONS, ylabel="Rainfall in the 100-day target period (mm)",
            title="Rainfall at the 238 test locations")
     cg = gain[(gain.cubes == "2022 offset removed") & (gain.landcover == "Cropland")]
+    handles = []
     for ax, (col, label, title) in zip(axes[1:], [("R2", "R² per location (mean)", "Cropland R²"),
                                                   ("bias", "Bias, observed minus predicted NDVI", "Cropland bias")]):
+        handles = []
         for k, (year, color) in enumerate([(2021, BLUE), (2022, ORANGE)]):
             g = cg[cg.year == year].set_index("season").reindex(SEASONS)
             x = np.arange(4) + (k - .5) * .24
             ax.vlines(x, g[f"{col}_w"], g[f"{col}_nw"], color=color, lw=1.2, zorder=2)
-            ax.scatter(x, g[f"{col}_w"], color=color, s=30, zorder=3, label=f"{year}, with weather")
-            ax.scatter(x, g[f"{col}_nw"], facecolor="white", edgecolor=color, s=30, zorder=3,
-                       label=f"{year}, without weather")
+            handles.append(ax.scatter(x, g[f"{col}_w"], color=color, s=30, zorder=3, label=f"{year}, with weather"))
+            handles.append(ax.scatter(x, g[f"{col}_nw"], facecolor="white", edgecolor=color, s=30, zorder=3,
+                                      label=f"{year}, without weather"))
         ax.set(xticks=range(4), xticklabels=SEASONS, ylabel=label, title=title)
         if col == "bias":
             ax.axhline(0, color=MUTED, lw=.8)
-    axes[1].legend(frameon=False, fontsize=8, loc="lower left")
     for ax in axes:
         ax.grid(axis="y", color=GRID, lw=.8)
         ax.set_axisbelow(True)
         ax.spines[["top", "right"]].set_visible(False)
         ax.set_xlabel("Target season")
-    fig.tight_layout()
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=8.5)
+    fig.tight_layout(rect=(0, .07, 1, 1))
     fig.savefig(out / "drought_cropland.png", dpi=200)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]))
+    if sys.argv[1] == "--plot":
+        plot(Path(sys.argv[2]))
+    else:
+        main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]))

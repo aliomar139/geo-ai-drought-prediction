@@ -33,6 +33,8 @@ A new random draw changes R² by less than 0.005, so it explains neither gap, an
 
 **The shuffled PredRNN and SimVP are larger models.** Their published shuffle configs also change the architecture: PredRNN uses 4 layers with 5 × 5 filters (2 layers with 3 × 3 in `predrnn1M`) and SimVP 128 hidden channels with depth 4 (64 and 2 in `simvp6M`). Their shuffled R² still matches the paper.
 
+**The 2022 offset.** Like the paper, every score above uses the test cubes as published, whose 2022 images still carry a +0.1 reflectance offset ([main_test.md](main_test.md)). With the offset removed, Contextformer's RMSE on OOD-t is 0.151 instead of 0.141 and its R² 0.616 instead of 0.622 ([drought_check.md](drought_check.md)).
+
 ## Not covered
 
 - **The weather-conditioning study of Fig. 6** (task X2): not done because of the cost. Only 2 of its 18 models have published weights. Training the other 16 would take roughly 1,500 to 2,000 GPU hours ($400 to $1,000), an estimate scaled up from our inference speed.
