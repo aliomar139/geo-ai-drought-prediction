@@ -1,6 +1,6 @@
 # GreenEarthNet / Contextformer, explained
 
-Benson et al., "Multi-modal learning for geospatial vegetation forecasting", CVPR 2024 · [arXiv 2303.16198](https://arxiv.org/abs/2303.16198) · [code](https://github.com/vitusbenson/greenearthnet) · PDF: [GreenEarthNet_Contextformer_Benson2024_arXiv2303.16198.pdf](GreenEarthNet_Contextformer_Benson2024_arXiv2303.16198.pdf)
+Benson et al., "Multi-modal learning for geospatial vegetation forecasting", CVPR 2024 · [arXiv 2303.16198](https://arxiv.org/abs/2303.16198) · [code](https://github.com/vitusbenson/greenearthnet) · PDF: [GreenEarthNet_Contextformer_Benson2024_arXiv2303.16198.pdf](../_shared/paper/GreenEarthNet_Contextformer_Benson2024_arXiv2303.16198.pdf)
 
 Each section opens with a **one-line takeaway**. Read just those lines for a 1-minute version. Words in *italics* are defined in the [glossary](#glossary) at the end.
 
@@ -72,13 +72,60 @@ Region: **Europe only**, because the weather source (E-OBS) covers only Europe.
 | | What | Shape |
 |---|---|---|
 | **In: past images** | Sentinel-2 blue, green, red, near-infrared (+ NDVI computed from them), 10 images, one per 5 days | 10 × 128 × 128 |
-| **In: weather** | Rain, mean/min/max temperature, humidity, wind, solar radiation, air pressure: daily, for the **past 50 + future 100 days** | 150 days (averaged to 30 steps) |
-| **In: elevation** | Height map of the square | 128 × 128 |
+| **In: weather** | Rain, mean/min/max temperature, humidity, wind, solar radiation, air pressure: daily, for the **past 50 + future 100 days** | 150 days, summarised as mean, min and max per 5 days: 30 steps × 24 numbers |
+| **In: elevation** | Height map of the square, from 3 different sources | 3 × 128 × 128 |
 | **Out: future greenness** | NDVI for each pixel, every 5 days for 100 days | 20 × 128 × 128 |
 
 **What it predicts:** NDVI, a greenness number from about −1 to 1. Healthy, dense vegetation is around 0.6–0.9; bare soil is around 0.1–0.2.
 
 **Important limit:** at test time it's given the **real** future weather, not a weather forecast. That shows what it can do with a perfect forecast.
+
+### Why each input is there
+
+Three questions decide how green a field will be: what is growing there now, what weather is coming, and what kind of ground it stands on. Each input group answers one of them.
+
+The paper lists its inputs without defending them one by one. Where the paper or our own runs give evidence, the text says so. The other reasons are general plant science.
+
+**1. Past satellite images: what is growing there now?**
+
+| Input | What it tells the model | Why it helps |
+|---|---|---|
+| **Red** (B04) | How much red light the leaves absorb for photosynthesis | Healthy leaves look dark in red. Red rises when a crop dries out or is harvested |
+| **Near-infrared** (B8A) | How much leaf there is, and how intact it is | Leaf tissue reflects near-infrared strongly, so a dense canopy looks bright |
+| **Green** (B03) | Leaf colour | Helps tell crops, grass and forest apart |
+| **Blue** (B02) | Soil, haze and thin cloud | Helps tell bare ground and leftover haze from plants |
+| **NDVI** | Red and near-infrared combined into one greenness number | It is also the thing being predicted, so the model sees its own target's history |
+
+Ten images are given instead of one because the *direction* matters. A wheat field at NDVI 0.5 may be growing in April or ripening in June, and one image can't tell those apart.
+
+**2. Weather: what is about to happen to the plants?**
+
+| Input (E-OBS code) | What it signifies | Link to drought |
+|---|---|---|
+| **Rainfall** (`rr`) | Water coming in | The supply side. Little rain for weeks empties the soil |
+| **Mean temperature** (`tg`) | How fast plants grow and develop | Warm springs start growth earlier; heat speeds up ripening |
+| **Minimum temperature** (`tn`) | Cold nights and frost | Frost can stop or damage growth |
+| **Maximum temperature** (`tx`) | Heat stress in the afternoon | Hot days raise water demand and can damage leaves |
+| **Humidity** (`hu`) | How dry the air is | Dry air pulls more water out of leaves |
+| **Solar radiation** (`qq`) | Energy for photosynthesis | Also drives evaporation, so sun without rain dries the soil |
+| **Wind** (`fg`) | How fast moist air is carried away from the leaves | More wind usually means more water loss |
+| **Air pressure** (`pp`) | The general weather pattern | High pressure often goes with dry, clear spells. An indirect signal |
+
+Read together, these describe a *water balance*: rain is what comes in, while temperature, humidity, radiation and wind set how much goes out. The model never receives soil moisture, so it has to infer dryness from this balance.
+
+- **Why past weather too?** Plants remember. A dry April can still hurt in June, because the soil starts the summer half empty. The paper calls this *ecological memory*.
+- **Why future weather?** The task is "if the weather does X, how green will it be?", so X has to be an input.
+- **Why mean, min and max per 5 days?** Images come every 5 days, so weather is put on the same clock. The min and max keep a single hot day or a rain burst visible, which an average alone would hide. That gives 8 variables × 3 = 24 numbers per step.
+- **Does it help?** Yes. Without weather, Contextformer's R² falls from 0.62 to 0.56 in [our rerun](../03_reproduction/findings/drought_check.md).
+- **Limit:** E-OBS cells are about 10 km wide, and a minicube gets a single weather series. Differences between two neighbouring fields must come from the images and the elevation.
+
+**3. Elevation: what kind of ground is it?**
+
+Height shows slopes, valleys and ridges. The paper's example is that plants on a north-facing slope near a river react differently to drought than plants on a rocky south-facing one. Water collects in low ground, and temperature drops with height. Three elevation maps are supplied (NASA, ALOS, Copernicus) because each has its own errors.
+
+**Given to the model as a filter:** the cloud mask. It says which pixels to ignore, so a cloud isn't read as dying plants.
+
+**Not given to the model:** land cover, crop type, irrigation and soil. Land cover is used only to choose which pixels count in the loss and the scores. The missing three matter for our topic: see [our-idea.md](our-idea.md).
 
 ---
 
@@ -86,28 +133,83 @@ Region: **Europe only**, because the weather source (E-OBS) covers only Europe.
 
 > **In one line:** a vision transformer reads each image, a temporal transformer reads the timeline with the weather, and small decoders output "how much greener or browner than the last clear look".
 
-### The pipeline
+### The whole model on one page
 
-```text
- past images ──► [Vision encoder: PVT v2]   ─┐
- (+ elevation)    per image, 4×4-px patches  │
-                                             ├──► [Temporal transformer] ──► [Delta decoder] ──► change δ
- weather     ──► [Meteo encoder: MLP]       ─┘     per patch, across                          │
-                                                   all 30 time steps                          ▼
-                                       last cloud-free NDVI  +  δ  =  predicted NDVI
+```mermaid
+flowchart TB
+    IMG["<b>Past images + elevation</b><br/>10 images, 128 × 128 pixels"]
+    WX["<b>Weather</b><br/>50 past + 100 future days"]
+    VE["<b>1. Vision encoder</b> (PVT v2)<br/>looks across SPACE, one image at a time"]
+    ME["<b>2. Weather encoder</b> (small MLP)<br/>turns 24 weather numbers into features"]
+    MASK["<b>3. Mask</b><br/>hides cloudy patches and all future images"]
+    ADD["<b>4. Add</b><br/>patch + weather + position in time"]
+    TT["<b>5. Temporal transformer</b><br/>looks across TIME, one patch at a time"]
+    DD["<b>6. Delta decoder</b> (small MLP)<br/>predicts the change δ"]
+    LAST["<b>Last cloud-free NDVI</b><br/>the starting point V₀"]
+    OUT["<b>Forecast = V₀ + δ</b><br/>20 NDVI maps, one per 5 days"]
+
+    IMG --> VE --> MASK --> ADD
+    WX --> ME --> ADD
+    ADD --> TT --> DD --> OUT
+    IMG --> LAST --> OUT
+
+    classDef data fill:#eef2f7,stroke:#64748b,color:#111
+    classDef space fill:#ffe6cc,stroke:#d79b00,color:#111
+    classDef time fill:#d5e8d4,stroke:#82b366,color:#111
+    classDef mlp fill:#f8cecc,stroke:#b85450,color:#111
+    classDef fixed fill:#dae8fc,stroke:#6c8ebf,color:#111
+    class IMG,WX data
+    class VE space
+    class TT time
+    class ME,DD mlp
+    class MASK,ADD,LAST,OUT fixed
 ```
 
-### The pieces, defined
+The colours follow the paper's Figure 2: orange is the vision transformer, green the temporal transformer, red the small MLPs, and blue the steps with nothing to learn. If your viewer shows code instead of a diagram, open the file on GitHub.
 
-| Piece | What it is | What it does here |
+<details>
+<summary>The paper's own figure (Figure 2)</summary>
+
+![Figure 2 of the paper: the Contextformer architecture](output/slides/assets/img/fig2-contextformer.png)
+
+</details>
+
+### Step by step, following one patch
+
+Pick one 4 × 4-pixel patch, 80 × 80 m of a wheat field. A minicube has 32 × 32 = 1,024 such patches.
+
+| Step | What goes in | What happens | What comes out |
+|---|---|---|---|
+| **1. Vision encoder** | One image: 4 bands + NDVI + 3 elevation maps | The whole image is viewed at several zoom levels, so the patch also learns about its surroundings | 256 numbers describing the patch on that date |
+| **2. Weather encoder** | 24 weather numbers for one 5-day step | A small network rewrites them in the same format as the patch | 256 numbers describing the weather |
+| **3. Mask** | The patch on all 30 dates | Dates with a cloud in the patch, and all 20 future dates, are replaced by a learned "nothing seen here" token | 30 slots, many of them blank |
+| **4. Add** | Patch + weather + position in time | The three are summed. Blank dates still carry their weather | 30 slots that all know their date and weather |
+| **5. Temporal transformer** | The 30 slots of this patch | Each date looks at all other dates. Future slots fill themselves in from past images and from the weather | 30 updated slots |
+| **6. Delta decoder** | Each of the 20 future slots | Predicts how far NDVI moves from the last clear look | 16 changes per date, one per pixel |
+| **Output** | Last clear NDVI + change | Simple addition | NDVI for each pixel on 20 future dates |
+
+**Example with invented numbers:** the last clear NDVI is 0.70. For day 60, after a hot and dry spell, the decoder predicts −0.25. The forecast is 0.70 − 0.25 = 0.45.
+
+### The building blocks, defined
+
+| Term | Meaning | Where it is used |
 |---|---|---|
-| **Transformer** | A neural network built on *attention*: every element of the input looks at every other element and decides which matter most | The base building block of the model |
-| **Vision Transformer (ViT)** | A transformer for images: cut the image into small patches and treat each patch like a word in a sentence | The general idea behind the vision encoder |
-| **Pyramid Vision Transformer v2 (PVT v2, B0 size)** | A ViT variant that looks at the image at several zoom levels (a "pyramid"), cheap enough for dense, pixel-level tasks | **Vision encoder.** Reads each image separately and gives every 4 × 4-pixel patch a summary that includes context from the whole image. Starts from ImageNet weights and is fine-tuned |
-| **Temporal transformer (Presto-style)** | A standard transformer encoder run along the time axis. Built the same way as Presto, a remote-sensing model | **Processor.** For each patch on its own, lets the 30 time steps exchange information, past and future. This is where weather shapes the forecast |
-| **MLP (multi-layer perceptron)** | The simplest neural network: a few fully connected layers | **Meteo encoder** (turns weather into features) and **delta decoder** (turns features into the NDVI change) |
-| ***Positional encoding*** | A sin/cos signal added to each step so the transformer knows the order of time | Tells the temporal transformer "this is step 7 of 30" |
-| ***Masked token modelling*** | A training trick from masked-autoencoder methods: hide parts of the input and make the model fill them in | During training, hide all future images (like test time) or 70% of patches at random. Cloudy patches are always hidden |
+| **Transformer** | A network built on *attention*: every element looks at every other element and decides which ones matter | Steps 1 and 5 |
+| **Vision Transformer (ViT)** | A transformer for images. It cuts the image into patches and treats each one like a word in a sentence | The idea behind step 1 |
+| **PVT v2, size B0** | A ViT that views the image at several zoom levels (a "pyramid"). It starts from weights learned on ImageNet photos and is trained further here | Step 1 |
+| **Presto-style encoder** | A standard transformer run along time, built like the remote-sensing model Presto. Here: 3 layers with 8 attention heads each | Step 5 |
+| **MLP** | The simplest neural network: a few fully connected layers | Steps 2 and 6 |
+| ***Token*** | One slot in the transformer's input. Here, one patch on one date | Steps 3 to 5 |
+| ***Positional encoding*** | A sin/cos signal that tells the transformer "this is step 7 of 30" | Step 4 |
+
+### How it is trained
+
+The mask in step 3 works differently during training. For each batch, a coin flip picks one of two exercises:
+
+- **Forecast:** hide all future images. This is the real task.
+- **Fill the gaps:** hide 70% of patches at random, but never the first 3 dates. The model has to work out what happened in between, so it learns how weather and greenness move together.
+
+This trick is called ***masked token modelling***. Cloudy patches are hidden in both exercises. At test time only the first one is used, so the model never sees a future image.
 
 ### Design choices worth remembering
 
@@ -176,7 +278,7 @@ Region: **Europe only**, because the weather source (E-OBS) covers only Europe.
 
 ## 7. Reproduction: what it needs
 
-> **In one line:** everything is public. The hard parts were old software, a flaky data server and a climatology baseline whose data we had to rebuild. We've done it: see [our results](../../03_reproduction/README.md).
+> **In one line:** everything is public. The hard parts were old software, a flaky data server and a climatology baseline whose data we had to rebuild. We've done it: see [our results](../03_reproduction/README.md).
 
 | Need | Details |
 |---|---|
@@ -190,12 +292,12 @@ Region: **Europe only**, because the weather source (E-OBS) covers only Europe.
 | **Target numbers** | Contextformer: R² 0.62, RMSE 0.14, NSE 0.09, \|bias\| 0.09, RMSE first 25 days 0.08, beats climatology on 66.8% |
 
 **Known gotchas** (found in our pre-checks, 17 Dec 2026):
-1. The climatology baseline needs full multi-year cubes that aren't public. We rebuilt them for the 238 OOD-t locations with the authors' cube builder (task A2 in [../../03_reproduction/REPRODUCTION_PLAN.md](../../03_reproduction/REPRODUCTION_PLAN.md)); we get 67.1% for "beats climatology", the paper 66.8%.
+1. The climatology baseline needs full multi-year cubes that aren't public. We rebuilt them for the 238 OOD-t locations with the authors' cube builder (task A2 in [../../03_reproduction/REPRODUCTION_PLAN.md](../03_reproduction/REPRODUCTION_PLAN.md)); we get 67.1% for "beats climatology", the paper 66.8%.
 2. The data server sometimes returns an expired certificate, so downloads need retries.
 3. Colab's Python is too new for PyTorch 1.13 and needs a separate Python 3.10 environment.
 4. Configs use 32 data-loading workers; free cloud machines have 2–4 CPUs, so lower it.
 
-**A possible drought extension** (not done): compare summer 2022 (a big European drought, unseen in training) with summer 2021, at the 1–2-week horizon, on cropland. The paper itself notes 2022 was predicted *better* than 2021 until September.
+**Our drought extension** (done, not in the paper): we compared 2022, a hotter year with a dry spring and early summer, with 2021. Results: [drought_check.md](../03_reproduction/findings/drought_check.md). What they mean for our topic: [our-idea.md](our-idea.md).
 
 ---
 

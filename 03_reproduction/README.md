@@ -6,7 +6,7 @@ We did not train any model ourselves, except the small per-pixel ones (Kalman fi
 
 ## Results at a glance
 
-R² says how well the predicted ups and downs follow the real ones (1 is perfect). "Beats climatology" is the share of cases where a model does better than the average greenness for that date. More terms: [glossary](../_shared/paper/explained.md#glossary).
+R² says how well the predicted ups and downs follow the real ones (1 is perfect). "Beats climatology" is the share of cases where a model does better than the average greenness for that date. More terms: [glossary](../02_summary-and-talk/explained.md#glossary).
 
 | Part of the paper | What it tests | Did it match? | Details |
 |---|---|---|---|

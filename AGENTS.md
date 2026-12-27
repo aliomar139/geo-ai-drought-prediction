@@ -7,9 +7,9 @@ Course project (AI4EO, GeoAI in Agriculture). We study and reproduce one paper: 
 | Folder | What it holds |
 |---|---|
 | `01_paper-selection/` | Milestone 1 submission (done) |
-| `02_summary-and-talk/` | Summary report + 5-minute talk |
+| `02_summary-and-talk/` | Summary report, 5-minute talk, and our study files: the paper explained, a section-by-section mirror, and the link to our own topic |
 | `03_reproduction/` | Results (`findings/`, `results/`, `figures/`), plan, scripts per machine |
-| `_shared/paper/` | The paper PDF and a plain-language explanation |
+| `_shared/paper/` | The paper PDF and course-template reading notes |
 | `_shared/prechecks.md` | Facts about the data, weights and environment |
 | `_tools/` | `links.py`: checks that every link and input path resolves |
 | `_archive/`, `_shared/course/`, `data/` | Local only, git-ignored: other papers, course documents, downloaded data |
@@ -18,7 +18,8 @@ Course project (AI4EO, GeoAI in Agriculture). We study and reproduce one paper: 
 
 | If you are asked to | Read first | Then |
 |---|---|---|
-| understand the paper | [_shared/paper/explained.md](_shared/paper/explained.md) | the PDF in `_shared/paper/` for detail |
+| understand the paper | [02_summary-and-talk/explained.md](02_summary-and-talk/explained.md) | [02_summary-and-talk/paper-mirror.md](02_summary-and-talk/paper-mirror.md) section by section, or the PDF for detail |
+| link the paper to our drought idea | [02_summary-and-talk/our-idea.md](02_summary-and-talk/our-idea.md) | [03_reproduction/findings/drought_check.md](03_reproduction/findings/drought_check.md) |
 | work on the summary or talk | [02_summary-and-talk/CONTEXT.md](02_summary-and-talk/CONTEXT.md) | its rules on what an agent may write |
 | quote or explain a result | [03_reproduction/README.md](03_reproduction/README.md) | the one file in `03_reproduction/findings/` it points to |
 | explain a gap to the paper | [03_reproduction/findings/gaps.md](03_reproduction/findings/gaps.md) | the findings file of that table |

@@ -10,7 +10,9 @@ A course project by Ali, Hadi and Abdallah (AI4EO, GeoAI in Agriculture). We pic
 
 | You want to | Open |
 |---|---|
-| understand the paper without the jargon | [_shared/paper/explained.md](_shared/paper/explained.md) |
+| understand the paper without the jargon | [02_summary-and-talk/explained.md](02_summary-and-talk/explained.md) |
+| follow the paper section by section | [02_summary-and-talk/paper-mirror.md](02_summary-and-talk/paper-mirror.md) |
+| see how it links to our drought idea | [02_summary-and-talk/our-idea.md](02_summary-and-talk/our-idea.md) |
 | see our results next to the paper's | [03_reproduction/README.md](03_reproduction/README.md) |
 | know where our numbers differ, and why | [03_reproduction/findings/gaps.md](03_reproduction/findings/gaps.md) |
 | run the main result yourself (free, in Colab) | [03_reproduction/README.md](03_reproduction/README.md#run-it-yourself) |

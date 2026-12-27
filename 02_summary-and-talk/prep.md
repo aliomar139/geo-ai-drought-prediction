@@ -38,7 +38,7 @@ One slide per row, six slides. Put one number or one picture per slide, not para
 ## Checklist before you present
 
 - [ ] Read the PDF once end to end
-- [ ] Read [../_shared/paper/explained.md](../_shared/paper/explained.md)
+- [ ] Read [explained.md](explained.md)
 - [x] Run the pretrained model: R² 0.622, RMSE 0.141, beats climatology on 67.1% (paper: 0.62, 0.14, 66.8%). All results: [../03_reproduction/README.md](../03_reproduction/README.md)
 - [ ] Draft your own 6 slides
 - [ ] Rehearse aloud once with a timer (target 4:45)

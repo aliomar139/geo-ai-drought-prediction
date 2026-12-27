@@ -9,4 +9,4 @@ We choose a paper, explain it in our own words, reproduce its results, and repor
 | [03_reproduction](03_reproduction/CONTEXT.md) | Run the paper's experiments again | Feeds stage 04 | Done on 24 Dec 2026, except Fig. 6 (task X2, too expensive) |
 | `04_report` | LaTeX report on the reproduction | 12 Jan 2027 | Not started. Create the folder when the writing starts; its input is `03_reproduction/README.md` and `03_reproduction/findings/` |
 
-Two kinds of material live here. Things that stay the same for every stage are in `_shared/`: the paper and its explanation, facts about the data, and the course documents (`_shared/course/`, on our own computers only). What a stage produces stays in its numbered folder.
+Two kinds of material live here. Things that stay the same for every stage are in `_shared/`: the paper, facts about the data, and the course documents (`_shared/course/`, on our own computers only). What a stage produces stays in its numbered folder.

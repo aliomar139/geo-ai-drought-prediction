@@ -7,7 +7,8 @@ Forecasts vegetation greenness (NDVI) at 20 m up to 100 days ahead across Europe
 | File | What it is |
 |---|---|
 | [GreenEarthNet_Contextformer_Benson2024_arXiv2303.16198.pdf](GreenEarthNet_Contextformer_Benson2024_arXiv2303.16198.pdf) | The paper |
-| [explained.md](explained.md) | Plain-language walkthrough: aim, approach, inputs/outputs, architecture, data, reproduction needs, glossary |
+| [explained.md](../../02_summary-and-talk/explained.md) | Plain-language walkthrough: aim, approach, inputs/outputs, architecture, data, reproduction needs, glossary |
+| [paper-mirror.md](../../02_summary-and-talk/paper-mirror.md) | The paper section by section, in plain words, for reading instead of or next to the PDF |
 | [GreenEarthNet_Contextformer_summary.docx](GreenEarthNet_Contextformer_summary.docx) | Course-template reading notes (AI-assisted, marked as such; not the graded summary) |
 
 ## At a glance
@@ -21,4 +22,4 @@ Forecasts vegetation greenness (NDVI) at 20 m up to 100 days ahead across Europe
 | Our reproduction | [Results at a glance](../../03_reproduction/README.md) |
 | Headline result | R² 0.62 / RMSE 0.14 on unseen years 2021–22; climatology R² 0.58; beats it on 66.8% of minicubes |
 | Reproduction caveat | Climatology and previous-year baselines need full multi-year cubes that aren't public; we rebuilt them, and our baselines match the paper |
-| Possible extension | Summer 2022 (European drought, unseen in training) vs summer 2021, already inside OOD-t |
+| Our extension | [Drought check](../../03_reproduction/findings/drought_check.md): 2022 against 2021. What it means for our topic: [our-idea.md](../../02_summary-and-talk/our-idea.md) |
