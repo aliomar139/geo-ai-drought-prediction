@@ -15,7 +15,7 @@ vegetation forecasting*, built on the LU Teaching Slides design system (`assets/
 Slides 1 to 9 are the talk, planned at 4 minutes 45 seconds. They cover the six points of the
 course guidelines: motivation, method, workflow, setup and data, findings, limitations.
 Slides 10 to 14 are backup for questions: Figure 3, Tables 4 and 5 with Figure 5, and the full Table 2.
-Every number on the slides comes from the paper.
+Every number on the slides comes from the paper. The last point on the limitations slide is our own note for the topic of crop water stress, and the slide marks it as ours.
 
 Keys in the browser: right arrow for the next slide, `P` for the presenter view with notes and a
 timer, `O` for the contents (to jump to a backup slide), `F` for full screen, `?` for all keys.

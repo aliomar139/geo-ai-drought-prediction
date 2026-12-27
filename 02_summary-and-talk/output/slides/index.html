@@ -63,7 +63,8 @@
       <li><b>NDVI</b> is a greenness index from red and near-infrared light. Healthy plants score high.</li>
       <li>Farmers want to know how their fields will react to a weather scenario.</li>
       <li>Aid groups need to know how a drought will hit herding communities.</li>
-      <li>Earlier field-scale models aimed at realistic images, not at how vegetation changes.</li>
+      <li>Coarse global models (MODIS, AVHRR) blur single fields together.</li>
+      <li>Field-scale models aimed at realistic images, not at vegetation.</li>
     </ul>
     <figure class="lu-figure" style="align-items:center;"><img src="assets/img/fig1-overview.png" alt="Figure 1 of the paper. A box of inputs (past satellite images, a block of weather series, an elevation map) points to a green box named Contextformer, which points to a box of future vegetation maps. On the right, a dark map of Europe with red training locations, yellow OOD-t test locations and teal OOD-st test locations." style="display:block;width:auto;height:auto;max-width:100%;max-height:400px;border-radius:var(--lu-r3)"><figcaption>Figure 1 of the paper. The map shows where the data comes from.</figcaption></figure>
   </div>
@@ -80,7 +81,7 @@
     <p class="lu-sub"><b>2 · Temporal transformer.</b> Follows each patch over 30 time steps, with the weather added at every step.</p>
     <p class="lu-sub"><b>3 · Delta decoder.</b> Starts from the last cloud-free NDVI and predicts only the change.</p>
   </div>
-  <template data-notes><p>One minute. Walk the figure from left to right, then name the three parts written under it.</p><p>Why split space and time? The paper says spatial context matters, but it does not change much over time. Keeping only 4 x 4 pixels in the temporal part cuts the memory cost by 16 times.</p><p>Why predict the change? Vegetation mostly stays as it was, so the change is small and easier to learn. In the ablation (Table 4), this step raises the outperformance score from 62.3% to 65.1%.</p><p>The model is small: 6.1 million parameters.</p></template>
+  <template data-notes><p>One minute. Walk the figure from left to right, then name the three parts written under it.</p><p>Why split space and time? The paper says spatial context matters, but it does not change much over time. Keeping only 4 x 4 pixels in the temporal part cuts the memory cost by 16 times.</p><p>Why predict the change? The paper says this puts a strong prior on persistence. Every future step is measured from the same last cloud-free NDVI, not from the step before. In the ablation (Table 4), this step raises the outperformance score from 62.3% to 65.1%.</p><p>The model is small: 6.1 million parameters.</p></template>
 </section>
 
 <!-- 04 WORKFLOW -->
@@ -90,14 +91,14 @@
   <ul class="lu-pipeline" style="margin-top:var(--lu-s5)">
     <li><span class="lu-pipeline__n">01</span><span class="lu-pipeline__t">Minicube</span><span class="lu-pipeline__d">128 x 128 pixels at 20 m, 2.56 km wide</span></li>
     <li><span class="lu-pipeline__n">02</span><span class="lu-pipeline__t">Inputs</span><span class="lu-pipeline__d">10 past images, one every 5 days, 150 days of weather, elevation</span></li>
-    <li><span class="lu-pipeline__n">03</span><span class="lu-pipeline__t">Cloud mask</span><span class="lu-pipeline__d">A UNet marks clouds and shadows, cloudy patches are dropped</span></li>
+    <li><span class="lu-pipeline__n">03</span><span class="lu-pipeline__t">Cloud mask</span><span class="lu-pipeline__d">A UNet marks clouds and shadows. Cloudy patches are masked.</span></li>
     <li data-state="active"><span class="lu-pipeline__n">04</span><span class="lu-pipeline__t">Contextformer</span><span class="lu-pipeline__d">Encoders, temporal transformer, delta decoder</span></li>
     <li><span class="lu-pipeline__n">05</span><span class="lu-pipeline__t">Forecast</span><span class="lu-pipeline__d">20 NDVI maps, one every 5 days, 100 days ahead</span></li>
   </ul>
   <div class="lu-split" style="margin-top:var(--lu-s6)">
     <div class="lu-callout lu-callout--concept">
       <span class="lu-callout__label">Training</span>
-      <p class="lu-sub">The loss is the squared error on clear, vegetated pixels only. Patches are hidden at random during training, so the model learns to work with gaps.</p>
+      <p class="lu-sub">Squared error on clear, vegetated pixels only. Half the batches hide all future patches, as at test time. The other half hide 70% of patches at random.</p>
     </div>
     <div class="lu-callout lu-callout--neutral">
       <span class="lu-callout__label">Tools</span>
@@ -186,13 +187,13 @@
   <div class="lu-eyebrow">Limitations</div>
   <h2 class="lu-h1" style="max-width:34ch">What the approach cannot do yet</h2>
   <ul class="lu-list" style="margin-top:var(--lu-s4);max-width:62ch">
-    <li>The gain over the normal year is modest: R<sup>2</sup> 0.62 against 0.58.</li>
-    <li>In new regions the margin shrinks: 0.54 against 0.50 on OOD-s.</li>
-    <li>Harvest, mowing and fires cannot be predicted from the weather.</li>
-    <li>It uses observed weather. A real forecast would have to use uncertain weather forecasts.</li>
-    <li>Forecasts get smoother further ahead, and the data covers Europe only.</li>
+    <li>Smaller margin in new regions. R<sup>2</sup> 0.54 against 0.50 on OOD-s.</li>
+    <li>Harvest, mowing, cutting and fires are hard to predict from weather.</li>
+    <li>Tested with observed weather, not with uncertain forecasts.</li>
+    <li>Forecasts get smoother further ahead.</li>
+    <li><b>Our note:</b> NDVI shows greenness, not water stress itself.</li>
   </ul>
-  <template data-notes><p>Thirty-five seconds. All five points come from the paper itself, mostly section 4.5. The weather point is the one to stress: the model was given the weather that really happened.</p><p>Possible question: would a bigger model help? No. A 16 million parameter version did not improve, so the paper says more data is needed.</p><p>Possible question: could it work in Lebanon? The minicube tool works anywhere, but the E-OBS weather covers Europe only, so another weather source would be needed and the model retrained or fine-tuned.</p></template>
+  <template data-notes><p>Thirty-five seconds. The first four points come from the paper, section 4.5 and the discussion of Figure 3. The weather point is the one to stress. The model was given the weather that really happened. The authors expect forecast uncertainty to mostly carry through, but they leave this for future work.</p><p>The last point is our own, for our topic. A field can lose greenness through harvest or mowing, and the inputs have no thermal band or soil moisture. A drop in forecast NDVI is an indirect sign of water stress.</p><p>Possible question: would a bigger model help? The paper says a 16 million parameter version was not helpful (67.3% against 66.8%) and points to the need for a larger dataset.</p><p>Also our own observation: the data covers Europe only, because E-OBS weather exists only there.</p><p>Possible question: could it work in Lebanon? The minicube tool works anywhere, but the E-OBS weather covers Europe only, so another weather source would be needed and the model retrained or fine-tuned.</p></template>
 </section>
 
 <!-- 09 THANK YOU -->
