@@ -61,14 +61,14 @@
   <div class="lu-split lu-split--wide-right" style="margin-top:var(--lu-s3)">
     <ul class="lu-list">
       <li><b>NDVI</b> is a greenness index from red and near-infrared light. Healthy plants score high.</li>
-      <li>Farmers want to know how their fields will react to a weather scenario.</li>
-      <li>Aid groups need to know how a drought will hit herding communities.</li>
+      <li>Farmers and aid agencies ask how fields and pastures will react to a dry spell.</li>
+      <li>The same weather hits fields differently: wheat or maize, north or south slope.</li>
       <li>Coarse global models (MODIS, AVHRR) blur single fields together.</li>
       <li>Field-scale models aimed at realistic images, not at vegetation.</li>
     </ul>
     <figure class="lu-figure" style="align-items:center;"><img src="assets/img/fig1-overview.png" alt="Figure 1 of the paper. A box of inputs (past satellite images, a block of weather series, an elevation map) points to a green box named Contextformer, which points to a box of future vegetation maps. On the right, a dark map of Europe with red training locations, yellow OOD-t test locations and teal OOD-st test locations." style="display:block;width:auto;height:auto;max-width:100%;max-height:400px;border-radius:var(--lu-r3)"><figcaption>Figure 1 of the paper. The map shows where the data comes from.</figcaption></figure>
   </div>
-  <template data-notes><p>Thirty-five seconds. Start with the question in the title, then go down the list. Point at the three inputs in the figure, then at the output.</p><p>Possible question: why not use global products such as MODIS? The paper says coarse pixels hide what happens inside them, for example two neighbouring fields with different crops, or a north and a south slope reacting differently to drought.</p><p>The earlier benchmark, EarthNet2021, judged models on how realistic the predicted images looked. It also had a faulty cloud mask and no climatology baseline.</p></template>
+  <template data-notes><p>Thirty-five seconds. Start with the question in the title, then go down the list. Point at the Inputs box in the figure: past satellite images, weather and elevation. The model does not rely on the weather alone. It also sees each field's own past and its terrain. Then point at the output.</p><p>The third point is the paper's own example. Neighbouring fields of winter wheat and maize can move in opposite directions under the same weather, and a north-facing slope by a river reacts to drought differently from a rocky south-facing one.</p><p>Possible question: why not use global products such as MODIS? Their coarse pixels mix those fields and slopes, so the differences are averaged away.</p><p>The earlier benchmark, EarthNet2021, judged models on how realistic the predicted images looked. It also had a faulty cloud mask and no climatology baseline.</p></template>
 </section>
 
 <!-- 03 METHOD -->
