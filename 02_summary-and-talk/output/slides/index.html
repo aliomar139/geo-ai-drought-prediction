@@ -18,6 +18,8 @@
   .slide sup { font-size: var(--lu-t-caption); line-height: 0; }
   .lu-table--dense th, .lu-table--dense td { padding: var(--lu-s2) var(--lu-s4); }
   .lu-table th { white-space: nowrap; }
+  /* No on-screen controls: arrow keys move between slides. */
+  .lu-hud, .lu-progress { display: none !important; }
 </style>
 </head>
 
@@ -197,7 +199,7 @@
 </section>
 
 <!-- 08 LIMITATIONS -->
-<section class="slide" data-label="Limitations" data-section="Limitations" data-minutes="0.55">
+<section class="slide" data-label="Limitations" data-section="Limitations" data-minutes="0.5">
   <div class="lu-eyebrow">Limitations</div>
   <h2 class="lu-h1" style="max-width:34ch">What the approach cannot do yet</h2>
   <ul class="lu-list" style="margin-top:var(--lu-s4);max-width:62ch">
@@ -205,9 +207,8 @@
     <li>Harvest, mowing, cutting and fires are hard to predict from weather.</li>
     <li>Tested with observed weather, not with uncertain forecasts.</li>
     <li>Forecasts get smoother further ahead.</li>
-    <li><b>Our note:</b> NDVI shows greenness, not water stress itself.</li>
   </ul>
-  <template data-notes><p>Thirty-five seconds. The first four points come from the paper, section 4.5 and the discussion of Figure 3. The weather point is the one to stress. The model was given the weather that really happened. The authors expect forecast uncertainty to mostly carry through, but they leave this for future work.</p><p>The last point is our own, for our topic. A field can lose greenness through harvest or mowing, and the inputs have no thermal band or soil moisture. A drop in forecast NDVI is an indirect sign of water stress.</p><p>Possible question: would a bigger model help? The paper says a 16 million parameter version was not helpful (67.3% against 66.8%) and points to the need for a larger dataset.</p><p>Also our own observation: the data covers Europe only, because E-OBS weather exists only there.</p><p>Possible question: could it work in Lebanon? The minicube tool works anywhere, but the E-OBS weather covers Europe only, so another weather source would be needed and the model retrained or fine-tuned.</p></template>
+  <template data-notes><p>Thirty seconds. All four points come from the paper, section 4.5 and the discussion of Figure 3. The weather point is the one to stress. The model was given the weather that really happened. The authors expect forecast uncertainty to mostly carry through, but they leave this for future work.</p><p>Possible question: does NDVI measure water stress? Not directly. A field can lose greenness through harvest or mowing, and the inputs have no thermal band or soil moisture. A drop in forecast NDVI is an indirect sign of water stress.</p><p>Possible question: would a bigger model help? The paper says a 16 million parameter version was not helpful (67.3% against 66.8%) and points to the need for a larger dataset.</p><p>Also our own observation: the data covers Europe only, because E-OBS weather exists only there.</p><p>Possible question: could it work in Lebanon? The minicube tool works anywhere, but the E-OBS weather covers Europe only, so another weather source would be needed and the model retrained or fine-tuned.</p></template>
 </section>
 
 <!-- 09 THANK YOU -->
