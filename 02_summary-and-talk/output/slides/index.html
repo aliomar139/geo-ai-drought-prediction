@@ -35,7 +35,7 @@
 <div class="deck__stage">
 
 <!-- 01 TITLE -->
-<section class="slide slide--night" data-chrome="none" data-label="Title" data-section="Opening" data-minutes="0.2">
+<section class="slide slide--night" data-chrome="none" data-label="Title" data-section="Opening" data-minutes="0.15">
   <div class="slide__body" style="justify-content:space-between">
     <div class="lu-row" style="justify-content:space-between;align-items:flex-start">
       <div class="lu-tag lu-tag--red" style="background:transparent;color:#FF9AA7;border-color:#96122B">Paper presentation</div>
@@ -51,7 +51,7 @@
       <span>GeoAI in Agriculture · Dr. Ali J. Ghandour · 29 December 2026</span>
     </div>
   </div>
-  <template data-notes><p>Ten seconds. Say the title, the venue and the team. The paper brings two things: a dataset, GreenEarthNet, and a model, the Contextformer.</p></template>
+  <template data-notes><p>Ten seconds. Say the title, the venue and the team. The paper makes three contributions: a dataset, GreenEarthNet, a model, the Contextformer, and a wide comparison with other kinds of models.</p></template>
 </section>
 
 <!-- 02 MOTIVATION -->
@@ -64,28 +64,42 @@
       <li>Farmers and aid agencies ask how fields and pastures will react to a dry spell.</li>
       <li>The same weather hits fields differently: wheat or maize, north or south slope.</li>
       <li>Coarse global models (MODIS, AVHRR) blur single fields together.</li>
-      <li>Field-scale models aimed at realistic images, not at vegetation.</li>
+      <li><b>The task:</b> from the last 50 days, forecast the next 100 days of greenness.</li>
     </ul>
     <figure class="lu-figure" style="align-items:center;"><img src="assets/img/fig1-overview.png" alt="Figure 1 of the paper. A box of inputs (past satellite images, a block of weather series, an elevation map) points to a green box named Contextformer, which points to a box of future vegetation maps. On the right, a dark map of Europe with red training locations, yellow OOD-t test locations and teal OOD-st test locations." style="display:block;width:auto;height:auto;max-width:100%;max-height:400px;border-radius:var(--lu-r3)"><figcaption>Figure 1 of the paper. The map shows where the data comes from.</figcaption></figure>
   </div>
-  <template data-notes><p>Thirty-five seconds. Start with the question in the title, then go down the list. Point at the Inputs box in the figure: past satellite images, weather and elevation. The model does not rely on the weather alone. It also sees each field's own past and its terrain. Then point at the output.</p><p>The third point is the paper's own example. Neighbouring fields of winter wheat and maize can move in opposite directions under the same weather, and a north-facing slope by a river reacts to drought differently from a rocky south-facing one.</p><p>Possible question: why not use global products such as MODIS? Their coarse pixels mix those fields and slopes, so the differences are averaged away.</p><p>The earlier benchmark, EarthNet2021, judged models on how realistic the predicted images looked. It also had a faulty cloud mask and no climatology baseline.</p></template>
+  <template data-notes><p>Thirty-five seconds. Start with the question in the title, then go down the list. Point at the Inputs box in the figure: past satellite images, weather and elevation. The model does not rely on the weather alone. It also sees each field's own past and its terrain. Then point at the output.</p><p>The third point is the paper's own example. Neighbouring fields of winter wheat and maize can move in opposite directions under the same weather, and a north-facing slope by a river reacts to drought differently from a rocky south-facing one.</p><p>Possible question: why not use global products such as MODIS? Their coarse pixels mix those fields and slopes, so the differences are averaged away.</p><p>End with the task, then announce the three contributions: a dataset, a model, and a wide comparison.</p></template>
 </section>
 
 <!-- 03 METHOD -->
-<section class="slide" data-label="Method: the Contextformer" data-section="Method" data-minutes="1">
-  <div class="lu-eyebrow">Proposed method · Figure 2 of the paper</div>
+<section class="slide" data-label="Contribution 1: the dataset" data-section="Method" data-minutes="0.6">
+  <div class="lu-eyebrow">Contribution 1 · The dataset</div>
+  <h2 class="lu-h1" style="max-width:34ch">GreenEarthNet fixes what EarthNet2021 lacked</h2>
+  <table class="lu-table" style="margin-top:var(--lu-s3);table-layout:fixed;width:100%">
+    <thead><tr><th>EarthNet2021, the earlier field-scale benchmark</th><th>GreenEarthNet, this paper</th></tr></thead>
+    <tbody>
+      <tr><td>Judged how realistic the predicted images look</td><td>Scores the vegetation itself: NDVI on clear, vegetated pixels</td></tr>
+      <tr><td>Its cloud mask missed many clouds and shadows (F1 0.70)</td><td>A new UNet cloud mask (F1 0.90)</td></tr>
+      <tr><td>No normal-year baseline to compare with</td><td>A climatology baseline and an outperformance score</td></tr>
+    </tbody>
+    <caption>It keeps the training places of EarthNet2021, so older models can be compared. F1 scores from Table 1 of the paper.</caption>
+  </table>
+  <template data-notes><p>Forty seconds. The paper names three problems in EarthNet2021: a faulty cloud mask, missing baselines and an evaluation that is hard to read for vegetation. Go row by row: the problem on the left, the fix on the right.</p><p>Why does the cloud mask matter? A missed cloud looks like a sudden loss of greenness, so a model would learn from errors. The old Sen2Cor mask found only 60% of cloudy pixels (recall 0.60).</p><p>Why a climatology baseline? Vegetation follows a strong seasonal cycle, so a forecast is only useful if it beats the normal year.</p><p>Also new: the test sets are split in time and in space, so test weather is not shared with training. That is on the setup slide.</p></template>
+</section>
+<section class="slide" data-label="Contribution 2: the model" data-section="Method" data-minutes="0.9">
+  <div class="lu-eyebrow">Contribution 2 · The model · Figure 2 of the paper</div>
   <h2 class="lu-h1" style="max-width:34ch">Contextformer: space first, then time</h2>
-  <img src="assets/img/fig2-contextformer.png" alt="Figure 2 of the paper. Satellite images of the historical period, each cut into a grid of patches, go through yellow vision encoder boxes. Masks and a temporal encoding are applied, the weather passes through a meteo encoder and is added, and a long green temporal transformer box processes every patch. On the right, red delta decoder boxes produce changes that are added to the last cloud-free NDVI, giving 20 future maps." style="display:block;flex:none;height:350px;width:auto;max-width:100%;margin:var(--lu-s1) auto 0">
+  <img src="assets/img/fig2-contextformer.png" alt="Figure 2 of the paper. Satellite images of the historical period, each cut into a grid of patches, go through yellow vision encoder boxes. Masks and a temporal encoding are applied, the weather passes through a meteo encoder and is added, and a long green temporal transformer box processes every patch. On the right, red delta decoder boxes produce changes that are added to the last cloud-free NDVI, giving 20 future maps." style="display:block;flex:none;height:280px;width:auto;max-width:100%;margin:var(--lu-s1) auto 0">
   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--lu-s6);margin-top:var(--lu-s4)">
-    <p class="lu-sub"><b>1 · Vision encoder.</b> A pretrained <b>Pyramid Vision Transformer</b> reads each image in 4 x 4 pixel patches.</p>
-    <p class="lu-sub"><b>2 · Temporal transformer.</b> Follows each patch over 30 time steps, with the weather added at every step.</p>
-    <p class="lu-sub"><b>3 · Delta decoder.</b> Starts from the last cloud-free NDVI and predicts only the change.</p>
+    <p class="lu-sub"><b>1 · Vision encoder.</b> A pretrained <b>Pyramid Vision Transformer</b> reads each image in 4 x 4 pixel patches, each with its surroundings.<br><span style="color:var(--lu-ink-3)">Why: nearby land matters, such as a river or a slope.</span></p>
+    <p class="lu-sub"><b>2 · Temporal transformer.</b> Follows each patch over 30 time steps, with the weather added at every step.<br><span style="color:var(--lu-ink-3)">Why: fields do not move like objects in a video, so space is read once per image, with 16 times less memory.</span></p>
+    <p class="lu-sub"><b>3 · Delta decoder.</b> Starts from the last cloud-free NDVI and predicts only the change.<br><span style="color:var(--lu-ink-3)">Why: chaining step-to-step changes, as SGED-ConvLSTM did, sums over 20 steps and is hard to train.</span></p>
   </div>
-  <template data-notes><p>One minute. Walk the figure from left to right, then name the three parts written under it.</p><p>Why split space and time? The paper says spatial context matters, but it does not change much over time. Keeping only 4 x 4 pixels in the temporal part cuts the memory cost by 16 times.</p><p>Why predict the change? The paper says this puts a strong prior on persistence. Every future step is measured from the same last cloud-free NDVI, not from the step before. In the ablation (Table 4), this step raises the outperformance score from 62.3% to 65.1%.</p><p>The model is small: 6.1 million parameters.</p></template>
+  <template data-notes><p>Fifty-five seconds. Walk the figure from left to right. For each part say what it does, then why: each part answers a weakness of earlier models.</p><p>Why split space and time? The paper says spatial context matters, but it does not change much over time. Satellite images show almost no movement, unlike video. Keeping only 4 x 4 pixels in the temporal part cuts the memory cost by 16 times.</p><p>Future and cloudy patches are replaced by a learned mask token, so the model never sees the future.</p><p>Why predict the change? The paper says this puts a strong prior on persistence. Every future step is measured from the same last cloud-free NDVI, not from the step before. In the ablation (Table 4), this step raises the outperformance score from 62.3% to 65.1%.</p><p>The model is small: 6.1 million parameters.</p></template>
 </section>
 
 <!-- 04 WORKFLOW -->
-<section class="slide" data-label="Implementation workflow" data-section="Method" data-minutes="0.55">
+<section class="slide" data-label="Implementation workflow" data-section="Method" data-minutes="0.4">
   <div class="lu-eyebrow">Implementation workflow</div>
   <h2 class="lu-h1" style="max-width:34ch">From a minicube to a 100-day forecast</h2>
   <ul class="lu-pipeline" style="margin-top:var(--lu-s5)">
@@ -105,11 +119,11 @@
       <p class="lu-sub">PyTorch, the AdamW optimizer, Nvidia A40 and A100 GPUs. The code and the trained weights are public.</p>
     </div>
   </div>
-  <template data-notes><p>Thirty-five seconds. A minicube is one small square of land seen over time. Go through the five steps in order.</p><p>Possible question: what weather? E-OBS, interpolated from stations over Europe: daily rain, temperature (mean, minimum, maximum), sea-level pressure, wind, humidity and radiation.</p><p>Possible question: why a new cloud mask? The old Sen2Cor mask missed clouds. Their UNet reaches an F1 score of 0.90, against 0.70 for Sen2Cor (Table 1).</p><p>At test time the model never sees future images. It sees only the past images and the weather.</p></template>
+  <template data-notes><p>Twenty-five seconds. A minicube is one small square of land seen over time. Go through the five steps in order.</p><p>Possible question: what weather? E-OBS, interpolated from stations over Europe: daily rain, temperature (mean, minimum, maximum), sea-level pressure, wind, humidity and radiation.</p><p>Possible question: why a new cloud mask? The old Sen2Cor mask missed clouds. Their UNet reaches an F1 score of 0.90, against 0.70 for Sen2Cor (Table 1).</p><p>At test time the model never sees future images. It sees only the past images and the weather.</p></template>
 </section>
 
 <!-- 05 SETUP AND DATA -->
-<section class="slide" data-label="Experimental setup and data" data-section="Setup" data-minutes="0.65">
+<section class="slide" data-label="Experimental setup and data" data-section="Setup" data-minutes="0.5">
   <div class="lu-eyebrow">Experimental setup and datasets</div>
   <h2 class="lu-h1" style="max-width:34ch">GreenEarthNet: Europe, 2017 to 2022</h2>
   <div class="lu-split lu-split--wide-left" style="margin-top:var(--lu-s3)">
@@ -132,12 +146,12 @@
       <dt>Outperf.</dt><dd>Share of minicubes where the model beats <b>climatology</b>, the normal year</dd>
     </dl>
   </div>
-  <template data-notes><p>Forty seconds. OOD means out of distribution: data the model did not see in training. OOD-t is the main test set, the same places as validation but in later years.</p><p>Climatology is the average seasonal NDVI cycle of each pixel. A model beats it on a minicube when it is better on at least 3 of the 4 metrics.</p><p>Scores are computed per pixel on clear days, only for cropland, grassland, forest and shrubland, then averaged over the land-cover classes.</p><p>Baselines: persistence, previous year, climatology, three local time series models (Kalman filter, LightGBM, Prophet), the top three EarthNet2021 models, and ConvLSTM, Earthformer, PredRNN and SimVP retrained by the authors.</p></template>
+  <template data-notes><p>Thirty seconds. OOD means out of distribution: data the model did not see in training. OOD-t is the main test set, the same places as validation but in later years.</p><p>Climatology is the average seasonal NDVI cycle of each pixel. A model beats it on a minicube when it is better on at least 3 of the 4 metrics.</p><p>Scores are computed per pixel on clear days, only for cropland, grassland, forest and shrubland, then averaged over the land-cover classes.</p><p>Baselines: persistence, previous year, climatology, three local time series models (Kalman filter, LightGBM, Prophet), the top three EarthNet2021 models, and ConvLSTM, Earthformer, PredRNN and SimVP retrained by the authors.</p></template>
 </section>
 
 <!-- 06 RESULTS -->
-<section class="slide" data-label="Key findings: main results" data-section="Findings" data-minutes="0.7">
-  <div class="lu-eyebrow">Key findings</div>
+<section class="slide" data-label="Key findings: main results" data-section="Findings" data-minutes="0.6">
+  <div class="lu-eyebrow">Key findings · Contribution 3: a wide comparison</div>
   <h2 class="lu-h1" style="max-width:34ch">The first models to beat the normal year</h2>
   <div class="lu-split" style="margin-top:var(--lu-s3);grid-template-columns:minmax(0,8fr) minmax(0,4fr)">
     <table class="lu-table lu-table--dense">
@@ -145,10 +159,10 @@
       <tbody>
         <tr><td>Persistence</td><td>0.00</td><td>0.23</td><td>-1.28</td><td>21.8%</td></tr>
         <tr><td>Climatology</td><td>0.58</td><td>0.18</td><td>-0.34</td><td>n.a.</td></tr>
-        <tr><td>Prophet, best local model</td><td>0.57</td><td>0.16</td><td>-0.05</td><td>60.6%</td></tr>
+        <tr><td>Prophet, best per-pixel model</td><td>0.57</td><td>0.16</td><td>-0.05</td><td>60.6%</td></tr>
         <tr><td>SG-ConvLSTM, best of EarthNet2021</td><td>0.53</td><td>0.19</td><td>-0.33</td><td>45.8%</td></tr>
-        <tr><td>PredRNN</td><td>0.62</td><td>0.15</td><td>0.03</td><td>64.7%</td></tr>
-        <tr><td>SimVP</td><td>0.60</td><td>0.15</td><td>0.03</td><td>64.1%</td></tr>
+        <tr><td>PredRNN, video model</td><td>0.62</td><td>0.15</td><td>0.03</td><td>64.7%</td></tr>
+        <tr><td>SimVP, video model</td><td>0.60</td><td>0.15</td><td>0.03</td><td>64.1%</td></tr>
         <tr><td><b>Contextformer</b></td><td><b>0.62</b></td><td><b>0.14</b></td><td><b>0.09</b></td><td><b>66.8%</b></td></tr>
       </tbody>
       <caption>From Table 2 of the paper, on the OOD-t test set. Mean of three training runs.</caption>
@@ -159,16 +173,16 @@
         <p class="lu-sub">Best or tied best on every metric. It has 6.1 million parameters.</p>
       </div>
       <div class="lu-callout lu-callout--neutral">
-        <span class="lu-callout__label">First 25 days</span>
-        <p class="lu-sub">The error is smallest early on: RMSE 0.08, against 0.14 over all 100 days.</p>
+        <span class="lu-callout__label">Compared against</span>
+        <p class="lu-sub">Non-ML baselines, per-pixel time series, the EarthNet2021 models, and video models retrained with weather.</p>
       </div>
     </div>
   </div>
-  <template data-notes><p>Forty-five seconds. Read one row at a time: persistence, then climatology, then the Contextformer. The point is the last column: the share of minicubes where the model beats the normal year.</p><p>The paper says the models trained in this study are the first to beat climatology. For the top three models the difference to climatology is significant (Wilcoxon test, alpha 0.001).</p><p>Possible question: why do the EarthNet2021 models do badly? The paper's reading is that they were built for realistic images and trained with a faulty cloud mask.</p><p>The full Table 2 is in the backup slides.</p></template>
+  <template data-notes><p>Thirty-five seconds. This is the third contribution: a wide comparison with models from related fields. Read one row at a time: persistence, then climatology, then the Contextformer. The point is the last column: the share of minicubes where the model beats the normal year.</p><p>The paper says the models trained in this study are the first to beat climatology. For the top three models the difference to climatology is significant (Wilcoxon test, alpha 0.001).</p><p>Possible question: why do the EarthNet2021 models do badly? The paper's reading is that they were built for realistic images and trained with a faulty cloud mask.</p><p>The error is smallest early on: RMSE 0.08 over the first 25 days, against 0.14 over all 100 days.</p><p>The full Table 2 is in the backup slides.</p></template>
 </section>
 
 <!-- 07 WEATHER AND SPACE -->
-<section class="slide" data-label="Key findings: weather and space" data-section="Findings" data-minutes="0.45">
+<section class="slide" data-label="Key findings: weather and space" data-section="Findings" data-minutes="0.4">
   <div class="lu-eyebrow">Key findings</div>
   <h2 class="lu-h1" style="max-width:34ch">Weather and spatial context both help</h2>
   <div class="lu-split lu-split--wide-right" style="margin-top:var(--lu-s3)">
