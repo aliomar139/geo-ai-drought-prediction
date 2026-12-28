@@ -93,29 +93,30 @@
 </section>
 
 <!-- 04 METHODOLOGY -->
-<section class="slide" data-label="The proposed AI methodology" data-section="Method" data-minutes="0.45">
+<section class="slide" data-label="The proposed AI methodology" data-section="Method" data-minutes="0.5">
   <div class="lu-eyebrow">2 · The proposed AI methodology</div>
   <h2 class="lu-h1" style="max-width:none">From the last 50 days, forecast the next 100</h2>
   <img src="assets/img/equation.png" alt="The forecast written as a function: V hat for steps T plus 1 to T plus K equals f of X for steps 1 to T, C for steps 1 to T plus K, and E, with parameters theta. Rendered from equation 1 of our summary." style="display:block;flex:none;align-self:flex-start;height:64px;width:auto;max-width:none;margin:var(--lu-s4) 0 0">
   <div class="lu-split" style="margin-top:var(--lu-s5)">
-    <dl class="lu-defs">
-      <dt>X</dt><dd>The last 10 Sentinel-2 images of a 2.56 km square, one every 5 days</dd>
-      <dt>C</dt><dd>Daily weather for the past 50 days and the next 100</dd>
-      <dt>E</dt><dd>An elevation map</dd>
-      <dt>Output</dt><dd>NDVI at 20 m for the next 20 five-day steps</dd>
+    <dl class="lu-defs" style="align-items:center">
+      <dt><img src="assets/img/sym-x.png" alt="X, steps 1 to T" style="display:block;height:33px;width:auto;max-width:none"></dt><dd>The past Sentinel-2 images of a 2.56 km square, one every 5 days</dd>
+      <dt><img src="assets/img/sym-c.png" alt="C, steps 1 to T plus K" style="display:block;height:35px;width:auto;max-width:none"></dt><dd>Daily weather for the past 50 days and the next 100</dd>
+      <dt><img src="assets/img/sym-e.png" alt="E" style="display:block;height:29px;width:auto;max-width:none"></dt><dd>An elevation map of the same square</dd>
+      <dt><img src="assets/img/sym-tk.png" alt="T and K" style="display:block;height:34px;width:auto;max-width:none"></dt><dd>T = 10 past steps and K = 20 future steps, 5 days apart. So 1:T is the past and T+1:T+K the future</dd>
     </dl>
     <div class="lu-stack">
+      <dl class="lu-defs" style="align-items:center">
+        <dt><img src="assets/img/sym-vhat.png" alt="V hat, steps T plus 1 to T plus K" style="display:block;height:42px;width:auto;max-width:none"></dt><dd>The forecast: NDVI at 20 m for the 20 future steps</dd>
+        <dt><img src="assets/img/sym-f.png" alt="f" style="display:block;height:35px;width:auto;max-width:none"></dt><dd>The model, here the Contextformer</dd>
+        <dt><img src="assets/img/sym-theta.png" alt="theta" style="display:block;height:29px;width:auto;max-width:none"></dt><dd>The model's weights, learned in training</dd>
+      </dl>
       <div class="lu-callout lu-callout--concept">
         <span class="lu-callout__label">No manual labels</span>
         <p class="lu-sub">Each sample holds all 150 days, so the 20 later images are the targets. The error counts only on clear, vegetated pixels.</p>
       </div>
-      <div class="lu-callout lu-callout--neutral">
-        <span class="lu-callout__label">Why the weather</span>
-        <p class="lu-sub">The forecast is conditioned on the weather, to learn how vegetation responds to it.</p>
-      </div>
     </div>
   </div>
-  <template data-notes><p>Thirty seconds. Read the equation as a sentence: the forecast is a function of the past images, the weather and the elevation. T is 10 past steps, K is 20 future steps.</p><p>Stress that the weather input covers the next 100 days too. In the paper it is the weather that really happened.</p><p>The loss is the mean squared error over valid pixels: free of clouds, shadows and snow, and cropland, grassland, forest or shrubland.</p></template>
+  <template data-notes><p>Thirty seconds. Read the equation as one sentence: the model f, with weights theta, takes the past images X, the weather C and the elevation E, and returns the forecast V hat. The small numbers under each letter are the time steps: 1 to T is the past, T + 1 to T + K the future.</p><p>Stress that the weather input covers the next 100 days too. In the paper it is the weather that really happened.</p><p>The loss is the mean squared error over valid pixels: free of clouds, shadows and snow, and cropland, grassland, forest or shrubland.</p></template>
 </section>
 
 <!-- 05 ARCHITECTURE AND TECHNIQUES -->
