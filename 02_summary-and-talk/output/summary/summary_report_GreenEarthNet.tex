@@ -218,27 +218,33 @@ metrics. The margin is 0.01 for RMSE and bias and 0.05 for $R^2$ and NSE.
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}lccccccr@{}}
+\begin{tabular}{@{}llccccccr@{}}
 \toprule
-Model & $R^2\uparrow$ & RMSE$\downarrow$ & NSE$\uparrow$ & $|$bias$|\downarrow$ & Outperf.$\uparrow$ & RMSE 25\,d$\downarrow$ & Params \\
+ & Model & $R^2\uparrow$ & RMSE$\downarrow$ & NSE$\uparrow$ & $|$bias$|\downarrow$ & Outperf.$\uparrow$ & RMSE 25\,d$\downarrow$ & Params \\
 \midrule
-Persistence    & 0.00 & 0.23 & $-1.28$ & 0.17 & 21.8\% & 0.09 & 0 \\
-Previous year  & 0.56 & 0.20 & $-0.40$ & 0.14 & 19.3\% & 0.18 & 0 \\
-Climatology    & 0.58 & 0.18 & $-0.34$ & 0.13 & n.a.   & 0.16 & 0 \\
+Non-ML & Persistence    & 0.00 & 0.23 & $-1.28$ & 0.17 & 21.8\% & 0.09 & 0 \\
+       & Previous year  & 0.56 & 0.20 & $-0.40$ & 0.14 & 19.3\% & 0.18 & 0 \\
+       & Climatology    & 0.58 & 0.18 & $-0.34$ & 0.13 & n.a.   & 0.16 & 0 \\
 \midrule
-Prophet (per pixel)        & 0.57 & 0.16 & $-0.05$ & 0.11 & 60.6\% & 0.13 & $O(10)$ \\
-SG-ConvLSTM (EarthNet2021) & 0.53 & 0.19 & $-0.33$ & 0.14 & 45.8\% & 0.11 & 0.7M \\
+Local TS & Kalman filter & 0.41 & 0.19 & $-0.57$ & 0.13 & 27.0\% & 0.16 & $O(10)$ \\
+         & LightGBM      & 0.51 & 0.17 & $-0.22$ & 0.12 & 42.2\% & 0.11 & n.a. \\
+         & Prophet       & 0.57 & 0.16 & $-0.05$ & 0.11 & 60.6\% & 0.13 & $O(10)$ \\
 \midrule
-ConvLSTM       & 0.58 & 0.16 & $-0.13$ & 0.11 & 53.1\% & 0.11 & 1.0M \\
-Earthformer    & 0.52 & 0.16 & $-0.13$ & 0.10 & 56.5\% & 0.09 & 60.6M \\
-PredRNN        & 0.62 & 0.15 & 0.03 & 0.10 & 64.7\% & 0.10 & 1.4M \\
-SimVP          & 0.60 & 0.15 & 0.03 & 0.09 & 64.1\% & 0.10 & 6.6M \\
-Contextformer  & \textbf{0.62} & \textbf{0.14} & \textbf{0.09} & \textbf{0.09} & \textbf{66.8\%} & \textbf{0.08} & 6.1M \\
+EN21 & ConvLSTM    & 0.51 & 0.18 & $-0.37$ & 0.12 & 43.9\% & 0.12 & 0.2M \\
+     & SG-ConvLSTM & 0.53 & 0.19 & $-0.33$ & 0.14 & 45.8\% & 0.11 & 0.7M \\
+     & Earthformer & 0.49 & 0.17 & $-0.27$ & 0.12 & 47.2\% & 0.11 & 60.6M \\
+\midrule
+This study & ConvLSTM      & 0.58 & 0.16 & $-0.13$ & 0.11 & 53.1\% & 0.11 & 1.0M \\
+           & Earthformer   & 0.52 & 0.16 & $-0.13$ & 0.10 & 56.5\% & 0.09 & 60.6M \\
+           & PredRNN       & \textbf{0.62} & 0.15 & 0.03 & 0.10 & 64.7\% & 0.10 & 1.4M \\
+           & SimVP         & 0.60 & 0.15 & 0.03 & \textbf{0.09} & 64.1\% & 0.10 & 6.6M \\
+           & Contextformer & \textbf{0.62} & \textbf{0.14} & \textbf{0.09} & \textbf{0.09} & \textbf{66.8\%} & \textbf{0.08} & 6.1M \\
 \bottomrule
 \end{tabular}
-\caption{Results on the OOD-t test set (2021 and 2022), selected from Table~2 of the paper. The last
-block was trained on GreenEarthNet by the authors, with means over three seeds (one seed for
-Earthformer). Outperf.\ is the share of minicubes where the model beats the climatology.}
+\caption{Results on the OOD-t test set (2021 and 2022), from Table~2 of the paper. Local TS are per-pixel
+time series models. EN21 are the top EarthNet2021 models with their original weights. The last block
+was trained on GreenEarthNet by the authors, with means over three seeds (one seed for Earthformer).
+Outperf.\ is the share of minicubes where the model beats the climatology. Bold marks the best value.}
 \label{tab:results}
 \end{table}
 
