@@ -96,27 +96,36 @@
 <section class="slide" data-label="The proposed AI methodology" data-section="Method" data-minutes="0.5">
   <div class="lu-eyebrow">2 · The proposed AI methodology</div>
   <h2 class="lu-h1" style="max-width:none">From the last 50 days, forecast the next 100</h2>
-  <img src="assets/img/equation.png" alt="The forecast written as a function: V hat for steps T plus 1 to T plus K equals f of X for steps 1 to T, C for steps 1 to T plus K, and E, with parameters theta. Rendered from equation 1 of our summary." style="display:block;flex:none;align-self:flex-start;height:64px;width:auto;max-width:none;margin:var(--lu-s4) 0 0">
-  <div class="lu-split" style="margin-top:var(--lu-s5)">
-    <dl class="lu-defs" style="align-items:center">
-      <dt><img src="assets/img/sym-x.png" alt="X, steps 1 to T" style="display:block;height:33px;width:auto;max-width:none"></dt><dd>The past Sentinel-2 images of a 2.56 km square, one every 5 days</dd>
-      <dt><img src="assets/img/sym-c.png" alt="C, steps 1 to T plus K" style="display:block;height:35px;width:auto;max-width:none"></dt><dd>Daily weather for the past 50 days and the next 100</dd>
-      <dt><img src="assets/img/sym-e.png" alt="E" style="display:block;height:29px;width:auto;max-width:none"></dt><dd>An elevation map of the same square</dd>
-      <dt><img src="assets/img/sym-tk.png" alt="T and K" style="display:block;height:34px;width:auto;max-width:none"></dt><dd>T = 10 past steps and K = 20 future steps, 5 days apart. So 1:T is the past and T+1:T+K the future</dd>
-    </dl>
-    <div class="lu-stack">
-      <dl class="lu-defs" style="align-items:center">
-        <dt><img src="assets/img/sym-vhat.png" alt="V hat, steps T plus 1 to T plus K" style="display:block;height:42px;width:auto;max-width:none"></dt><dd>The forecast: NDVI at 20 m for the 20 future steps</dd>
-        <dt><img src="assets/img/sym-f.png" alt="f" style="display:block;height:35px;width:auto;max-width:none"></dt><dd>The model, here the Contextformer</dd>
-        <dt><img src="assets/img/sym-theta.png" alt="theta" style="display:block;height:29px;width:auto;max-width:none"></dt><dd>The model's weights, learned in training</dd>
-      </dl>
-      <div class="lu-callout lu-callout--concept">
-        <span class="lu-callout__label">No manual labels</span>
-        <p class="lu-sub">Each sample holds all 150 days, so the 20 later images are the targets. The error counts only on clear, vegetated pixels.</p>
-      </div>
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:var(--lu-s3);margin-top:var(--lu-s4)">
+    <div class="lu-card__label">Past 50 days · given to the model</div>
+    <div class="lu-card__label" style="color:var(--lu-red-700)">Next 100 days · predicted by the Contextformer</div>
+    <div style="border-radius:var(--lu-r2);padding:var(--lu-s3) var(--lu-s5);background:var(--lu-paper-2);border:1px solid var(--lu-line)">
+      <div style="font-size:var(--lu-t-small);font-weight:600;color:var(--lu-ink)">Satellite images and elevation</div>
+      <div style="font-size:var(--lu-t-small);color:var(--lu-ink-2)">Sentinel-2, one every 5 days: 10 images</div>
+      <div style="display:flex;gap:6px;margin-top:var(--lu-s2)" aria-hidden="true"><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-ink-3)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-ink-3)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-ink-3)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-ink-3)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-ink-3)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-ink-3)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-ink-3)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-ink-3)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-ink-3)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-ink-3)"></span></div>
+      <div style="font-size:var(--lu-t-small);color:var(--lu-ink-2);margin-top:var(--lu-s2)">Plus an elevation map</div>
+    </div>
+    <div style="border-radius:var(--lu-r2);padding:var(--lu-s3) var(--lu-s5);background:var(--lu-red-050);border:1px solid var(--lu-red-100)">
+      <div style="font-size:var(--lu-t-small);font-weight:600;color:var(--lu-ink)">Forecast greenness</div>
+      <div style="font-size:var(--lu-t-small);color:var(--lu-ink-2)">NDVI at 20 m, one map every 5 days: 20 maps</div>
+      <div style="display:flex;gap:6px;margin-top:var(--lu-s2)" aria-hidden="true"><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span><span style="display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--lu-red-700)"></span></div>
+    </div>
+    <div style="grid-column:1 / -1;border-radius:var(--lu-r2);padding:var(--lu-s3) var(--lu-s5);background:var(--lu-green-050);border:1px solid var(--lu-green-100)">
+      <span style="font-size:var(--lu-t-small);font-weight:600;color:var(--lu-ink)">Weather</span> <span style="font-size:var(--lu-t-small);color:var(--lu-ink-2)">· daily, over all 150 days, the future included</span>
     </div>
   </div>
-  <template data-notes><p>Thirty seconds. Read the equation as one sentence: the model f, with weights theta, takes the past images X, the weather C and the elevation E, and returns the forecast V hat. The small numbers under each letter are the time steps: 1 to T is the past, T + 1 to T + K the future.</p><p>Stress that the weather input covers the next 100 days too. In the paper it is the weather that really happened.</p><p>The loss is the mean squared error over valid pixels: free of clouds, shadows and snow, and cropland, grassland, forest or shrubland.</p></template>
+  <div class="lu-split" style="margin-top:var(--lu-s4)">
+    <div class="lu-callout lu-callout--concept">
+      <span class="lu-callout__label">No manual labels</span>
+      <p class="lu-sub">Each sample holds all 150 days, so the 20 later images are the targets. The error counts only on clear, vegetated pixels.</p>
+    </div>
+    <div class="lu-callout lu-callout--neutral">
+      <span class="lu-callout__label">In the paper's notation</span>
+      <img src="assets/img/equation.png" alt="The forecast written as a function: V hat for steps T plus 1 to T plus K equals f of X for steps 1 to T, C for steps 1 to T plus K, and E, with parameters theta. Rendered from equation 1 of our summary." style="display:block;flex:none;align-self:flex-start;height:42px;width:auto;max-width:none;margin:var(--lu-s2) 0;mix-blend-mode:multiply">
+      <p class="lu-sub">Inputs X, C, E · model f with weights theta · forecast V hat</p>
+    </div>
+  </div>
+  <template data-notes><p>Thirty seconds. Walk the timeline from left to right: the model is given the last 50 days of Sentinel-2 images, one every 5 days, so 10 images. It also gets the daily weather for the whole 150 days, the next 100 included, and an elevation map. It returns greenness for the next 100 days, one map every 5 days, so 20 maps.</p><p>The equation box is the same idea in the paper's notation. Point at it, but do not read it symbol by symbol. T = 10 past steps, K = 20 future steps.</p><p>Stress that the weather input covers the next 100 days too. In the paper it is the weather that really happened.</p><p>The loss is the mean squared error over valid pixels: free of clouds, shadows and snow, and cropland, grassland, forest or shrubland.</p></template>
 </section>
 
 <!-- 05 ARCHITECTURE AND TECHNIQUES -->
