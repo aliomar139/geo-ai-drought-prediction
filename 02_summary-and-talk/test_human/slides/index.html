@@ -205,7 +205,7 @@
 </section>
 
 <!-- 06 DATA AND METRICS -->
-<section class="slide" data-label="Datasets and evaluation metrics" data-section="Data" data-minutes="0.5">
+<section class="slide" data-label="Datasets and evaluation metrics" data-section="Data" data-minutes="0.35">
   <div class="lu-eyebrow">5 · Datasets and evaluation metrics</div>
   <h2 class="lu-h1" style="max-width:none">GreenEarthNet: tested on new years and new regions</h2>
   <div class="lu-split lu-split--wide-left" style="margin-top:var(--lu-s3)">
@@ -229,9 +229,9 @@
   </div>
   <template data-notes>
     <p class="say">The dataset covers Europe, with almost 24,000 training squares. The main test uses two years the model has never seen, and two other tests move to new regions.</p>
-    <p class="say">The cloud mask is also much better than the old one. To judge a model, the authors count how often it beats the normal year, which is called the climatology.</p>
+    <p class="say">The cloud mask is also much better than the old one.</p>
     <p class="one">The tests use years or regions the model never trained on.</p>
-    <p class="point">The OOD-t row, then "Outperf." at the bottom right.</p>
+    <p class="point">The OOD-t row, then "Cloud mask" on the right.</p>
     <p class="real">It says "on 3 of 4 metrics". The rule is at least 3.</p>
     <dl class="ask">
       <dt>Why not split the data randomly?</dt>
@@ -245,7 +245,7 @@
 </section>
 
 <!-- 07 RESULTS -->
-<section class="slide" data-label="Reported results" data-section="Results" data-minutes="0.55">
+<section class="slide" data-label="Reported results" data-section="Results" data-minutes="0.7">
   <div class="lu-eyebrow">6 · Reported experimental results</div>
   <h2 class="lu-h1" style="max-width:none">Better than the normal year on two squares out of three</h2>
   <div class="lu-split" style="margin-top:var(--lu-s3);grid-template-columns:minmax(0,8fr) minmax(0,4fr)">
@@ -274,11 +274,14 @@
     </div>
   </div>
   <template data-notes>
-    <p class="say">Start with the second row. Repeating the normal year already gives an R squared of 0.58, so that's the number to beat. The Contextformer, in the last row, reaches 0.62, and its error drops from 0.18 to 0.14.</p>
-    <p class="say">It beats the normal year on about 67 percent of the squares, two out of three. The video models come close.</p>
+    <p class="say">The second row is the climatology, or normal year: each pixel's average greenness for that time of year. The Contextformer, in the last row, beats it on every metric, and beats or ties every other model.</p>
+    <p class="say">The biggest gain is in NSE, which compares the error with always guessing the pixel's average. One is perfect, and below zero is worse than guessing. The normal year gets minus 0.34, the Contextformer 0.09.</p>
+    <p class="say">Outperformance, the last column, is how often a model beats the normal year on at least three of the four metrics. Here that's 67 percent of the squares.</p>
     <p class="one">It beats the normal year on two squares out of three.</p>
-    <p class="point">Row 2, then the last row, then the last column.</p>
+    <p class="point">Row 2, the last row, the NSE column, then the last column.</p>
     <dl class="ask">
+      <dt>Which other models tie with it?</dt>
+      <dd>PredRNN has the same R², 0.62, and SimVP has the same bias, 0.09. Bias is the fourth metric; it's in the full table on slide 16.</dd>
       <dt>Is 0.62 against 0.58 a big gain?</dt>
       <dd>In R² it's modest. The size of the error improves more: RMSE from 0.18 to 0.14, and NSE from -0.34 to 0.09. For the top three models the difference is statistically significant.</dd>
       <dt>Prophet beats the normal year too, on 60.6%. Why do you say "first"?</dt>

@@ -22,24 +22,25 @@ TALK = {
             "Their main dataset, EarthNet2021, also missed many clouds and had no normal year to compare with. So the authors built a new dataset and a new model, and compared it with many others."]),
         (4, "The proposed AI methodology", "The grey box, along the weather bar, then the red box.", [
             "This timeline is the whole task. On the left, the model gets the last 50 days of satellite images, plus an elevation map. The weather bar runs through the next 100 days too, because the question is how green the land gets if the weather does this. The red box is that forecast.",
-            "Nobody has to label anything, since the later images are the answers. Abdallah will show you the model."]),
+            "Abdallah will show you the model."]),
     ],
     "Abdallah": [
         (5, "Architecture and workflow", "The arrows in order, ending at the plus sign.", [
             "Thanks, Hadi. From the left, a vision transformer reads each image and describes every small patch along with what's around it, while a small network reads the weather. Then the model hides the cloudy patches and all the future images, but it keeps the future weather.",
             "Next, a second transformer follows each patch through its 30 dates. Space comes first because field borders don't move, so the model reads the surroundings only once per image.",
             "At the plus sign, it takes the last clear greenness value and predicts how far each future date moves away from it. Plants usually change slowly, so that works well."]),
-        (6, "Datasets and evaluation metrics", "The OOD-t row, then \"Cloud mask\" and \"Outperf.\" on the right.", [
+        (6, "Datasets and evaluation metrics", "The OOD-t row, then \"Cloud mask\" on the right.", [
             "The data covers Europe, with almost 24,000 training squares. The main test uses two years the model never saw, and the other two tests move to new regions.",
-            "The new cloud mask is also much better than the old one. To judge a model, the authors count how often it beats the normal year, which they call the climatology. Ali has the results."]),
+            "The new cloud mask is also much better than the old one. Ali has the results."]),
     ],
     "Ali": [
-        (7, "Reported results", "Row 2, then the last row, then the last column.", [
-            "Thanks, Abdallah. Start at the second row, the normal year. Repeating it already gives an R squared of 0.58, so that's the score to beat. The Contextformer, in the last row, gets 0.62, and its error drops from 0.18 to 0.14.",
-            "It beats the normal year on about 67 percent of the squares, two out of three. The two video models come close."]),
+        (7, "Reported results", "Row 2, the last row, the NSE column, then the last column.", [
+            "Thanks, Abdallah. The second row is the climatology, or normal year: each pixel's average greenness for that time of year. The Contextformer, in the last row, beats it on every metric, and beats or ties every other model.",
+            "The biggest gain is in NSE, which compares the error with always guessing the pixel's average. One is perfect, and below zero is worse than guessing. The normal year gets minus 0.34, the Contextformer 0.09.",
+            "Outperformance, the last column, is how often a model beats the normal year on at least three of the four metrics. Here that's 67 percent of the squares."]),
         (8, "Three experiments", "The orange bars, then the bullets on the left.", [
             "Three experiments show where that comes from. Without the weather, the orange bars, every model they tested gets worse. When they shuffle the pixels, R squared drops from 0.62 to 0.55, so the neighbours matter.",
-            "And improving the model part by part takes it from beating the normal year on 46 percent of the squares to 67."]),
+            "And improving the model part by part raises outperformance from 46 to 67 percent."]),
         (9, "Limitations and our topic", "Each bullet, then the green box.", [
             "It has limits, though. Harvest and mowing are hard to predict from the weather, so the later season is harder. In new regions, the lead over the normal year gets smaller. And the model was given the weather that really happened, while in real life we'd only have a forecast.",
             "Our topic is crop water stress, and we want to warn people before a field turns brown. This paper gives us the forecast, but we'd still have to build the warning."]),
@@ -77,11 +78,11 @@ td:first-child { color: #96122b; font-weight: 600; }
 ol { margin: 2mm 0 0; padding-left: 6mm; font-size: 11.5pt; } li { margin-bottom: 2mm; }
 h2 { font-size: 13pt; margin: 0 0 2.5mm; font-weight: 600; display: flex; justify-content: space-between; }
 h2 span { font-size: 10.4pt; color: #96122b; }
-section { display: grid; grid-template-columns: 50mm 1fr; gap: 0 6mm; break-inside: avoid; margin-bottom: 4mm; }
+section { display: grid; grid-template-columns: 50mm 1fr; gap: 0 6mm; break-inside: avoid; margin-bottom: 2.5mm; }
 section h2 { grid-column: 1 / 3; border-top: .3mm solid #d9d6cf; padding-top: 2.5mm; }
 img { display: block; width: 100%; border: .3mm solid #d9d6cf; border-radius: 1mm; }
 .cue { margin-top: 2mm; font-size: 9.5pt; line-height: 1.4; } .cue b { color: #96122b; }
-.say { font: 12.6pt/1.42 "Source Serif 4", Georgia, serif; margin-bottom: 2mm; }
+.say { font: 12.4pt/1.38 "Source Serif 4", Georgia, serif; margin-bottom: 2mm; }
 """
 
 
@@ -92,8 +93,9 @@ def main():
         chrome("--window-size=1280,720", "--force-device-scale-factor=1.5",
                f"--screenshot={tmp / f'{n}.png'}", f"{DECK.as_uri()}#/{n}")
         cue = f'<p class="cue">{cue}</p>' if cue else ""
+        img = "" if name == "Thank you" else f'<img src="{n}.png" alt="">'  # keeps the last speaker on one page
         say = "".join(f'<p class="say">{p}</p>' for p in paras)
-        return f'<section><h2>Slide {n}. {name}<span>{right}</span></h2><div><img src="{n}.png" alt="">{cue}</div><div>{say}</div></section>'
+        return f'<section><h2>Slide {n}. {name}<span>{right}</span></h2><div>{img}{cue}</div><div>{say}</div></section>'
 
     rows, pages, start = "", "", 0
     for who, slides in TALK.items():

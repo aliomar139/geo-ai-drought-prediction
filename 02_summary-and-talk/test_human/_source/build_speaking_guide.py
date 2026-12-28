@@ -102,7 +102,8 @@ def main():
         tight = " tight" if ask[1].count("<dt>") > 3 else ""
         talk += f'<section class="page{tight}">{head}{img}{say}{extra}</section>'
 
-    total = f"{start // 60} minutes {round(start % 60, -1)} seconds"
+    near = round(start, -1)
+    total = f"{near // 60} minutes {near % 60} seconds"
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Speaking guide</title>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
