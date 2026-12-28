@@ -1,0 +1,287 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{titlesec}
+
+\titleformat*{\section}{\large\bfseries}
+\titlespacing*{\section}{0pt}{9pt plus 2pt}{3pt}
+\captionsetup{font=small,labelfont=bf}
+\definecolor{rule}{RGB}{120,120,120}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
+\pagestyle{plain}
+
+\begin{document}
+
+{\Large\bfseries Course Project: GeoAI in Agriculture}\\[2pt]
+{\large Summary Report: \emph{Multi-modal Learning for Geospatial Vegetation Forecasting}}
+
+\vspace{6pt}
+\begin{tabular}{@{}lp{14.45cm}@{}}
+\textbf{Paper:} & Benson et al., ``Multi-modal learning for geospatial vegetation forecasting'', CVPR~2024 \\
+\textbf{Instructor:} & Dr.\ Ali J.\ Ghandour \\
+\textbf{Team:} & Hadi Ghazi, Ali Omar, Abdallah Al Mestrah \\
+\textbf{Date:} & 29 December 2026 \\
+\end{tabular}
+
+\vspace{2pt}
+{\color{rule}\hrule}
+\vspace{2pt}
+
+\section{The agricultural problem}
+
+A farmer wants to know how a field will respond if the next weeks turn out dry. An aid agency asks
+the same about pastures during a drought. A weather forecast alone does not answer this, because
+vegetation does not react the same way everywhere. Neighbouring fields of winter wheat and maize can
+move in opposite directions under the same weather. A north-facing slope by a river also copes with
+drought better than a rocky south-facing one.
+
+The paper therefore asks for a forecast at the scale of single fields. Given recent satellite images
+of an area and the weather, how green will each 20\,m pixel be over the next 100 days? Greenness is
+measured with the Normalized Difference Vegetation Index (NDVI), computed from red and near-infrared
+reflectance. In this paper NDVI is the remote sensing proxy of vegetation state.
+
+According to the paper, a model for this task has to handle three things at once. The first is
+\emph{ecological memory}, since the state of the vegetation depends on the past weeks. The second is
+\emph{spatial interactions} with neighbouring land and terrain. The third is the effect of
+\emph{weather variations}.
+
+Earlier deep learning work falls into two groups, and neither solves this problem.
+\begin{itemize}
+  \item \textbf{Coarse, global vegetation forecasting} uses long records from the AVHRR and MODIS
+  satellites. They cover the whole globe, but their coarse pixels mix fields, forests and slopes. The differences described above are averaged away.
+  \item \textbf{Fine-resolution satellite image forecasting} uses Sentinel-2 or Landsat at field
+  scale. The resolution is right, but these models predict the future \emph{image} in all its
+  bands and are judged on how realistic it looks. A realistic image does not mean the vegetation is
+  right, so their value for vegetation forecasting is unclear.
+\end{itemize}
+EarthNet2021 is the main benchmark of the second group. Its cloud mask missed many clouds, and a
+missed cloud looks like a sudden loss of vegetation. Its evaluation was hard to interpret for
+vegetation. It also had no climatology baseline, which is the average seasonal cycle of each pixel.
+
+The paper keeps the fine resolution of the second group and changes the goal from images to
+vegetation. Its first contribution is the \textbf{GreenEarthNet} dataset, with a learned cloud
+mask and a new evaluation scheme. The second is the \textbf{Contextformer} model, and the third is a
+wide comparison with models from related fields, which the Contextformer wins.
+
+\section{The proposed AI methodology}
+
+For an area of 2.56 by 2.56\,km, the model receives the last 10 Sentinel-2 images, one every five
+days. It also gets an elevation map and the daily weather for the past 50 days \emph{and} the next
+100 days. It predicts NDVI for the next 20 five-day steps. Written as a function with parameters
+$\theta$,
+\begin{equation}
+  \hat{V}_{T+1:T+K} = f\left(X_{1:T},\, C_{1:T+K},\, E;\ \theta\right),
+\end{equation}
+where $X$ are the past images, $C$ the weather, $E$ the elevation, $T=10$ and $K=20$. The forecast is
+conditioned on the weather because the authors want to learn how vegetation responds to it.
+
+Training needs no manual labels. Every training sample already holds all 150 days, so the 20 later
+images are the targets. The model predicts their NDVI and is corrected against the real values. The
+loss is the mean squared error over valid pixels only. A valid pixel is free of clouds, shadows and
+snow, and it is cropland, grassland, forest or shrubland. The sum is divided by the number of valid
+pixels.
+
+
+\section{System architecture and workflow}
+
+The Contextformer has 6.1 million parameters. It is built as an encoder, a processor and a decoder (Figure~\ref{fig:workflow}). Its name comes from its ``local spatial context patches''. These are
+tiles of 4 by 4 pixels (80 by 80\,m) whose description also carries information about their
+surroundings.
+
+\textbf{Encoders.} The vision encoder takes each of the 30 time steps on its own. Its input is the
+four bands stacked with the elevation map. It cuts the image into 1,024 patches and gives each patch
+an embedding of 256 values. Its attention covers the whole image, and features from several stages are
+merged. Each embedding therefore carries multi-scale spatial context. Patches
+of the same image exchange information, but different dates never do. A small MLP, the meteo encoder,
+turns the weather of each time step into an embedding. The weather is one value per day for the whole
+area, so all patches of a sample share it.
+
+\textbf{Masking.} The model must not see the future. Every future patch is replaced by a learned mask
+token. Any patch with at least one cloudy pixel is masked the same way, so the model never learns from
+clouds. A time encoding and the weather embedding are then added to every patch. A masked future patch
+still tells the model which step it is and what the weather was.
+
+\textbf{Processor.} A temporal transformer treats each patch as its own sequence of 30 steps. Attention
+runs along time only, never between patches. Spatial context only needs to be computed once per image,
+the authors argue, because a field border or a slope is in the same place in May and in July. Separating space and time also makes the model more efficient. Patches of 4 by 4 pixels absorb the slight shifts between Sentinel-2 images of
+different dates. According to the authors, this choice also cuts the training memory by 16 times.
+
+\textbf{Decoder.} For each pixel, the last cloud-free NDVI of the past 10 images is the starting value
+$\hat{V}_0$. This value is read from the data and is not learned. A small MLP decoder predicts a change
+$\delta_i$ for each future step, and the forecast is $\hat{V}_i = \hat{V}_0 + \delta_i$. Every step is
+measured from the same $\hat{V}_0$. SGED-ConvLSTM predicted the change from the previous step instead.
+For 20 steps that becomes a cumulative sum over the outputs, which the authors call undesirable for
+training gradients. They describe the fixed starting value as a strong prior on persistence.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, text width=2.05cm, minimum height=0.95cm, inner sep=2.5pt},
+  inp/.style={box, fill=gray!10},
+  enc/.style={box, fill=orange!18},
+  proc/.style={box, fill=green!14},
+  dec/.style={box, fill=red!12},
+  arr/.style={-{Stealth[length=1.8mm]}, semithick}
+]
+\node[inp] (s2)  at (0,1.25)  {Sentinel-2,\\10 past images};
+\node[inp] (dem) at (0,0.05)  {Elevation map};
+\node[inp] (met) at (0,-1.4)  {Daily weather\\(150 days)};
+\node[enc, minimum height=2.15cm] (pvt) at (2.7,0.65) {Vision encoder\\(PVT v2 B0, pre-trained)};
+\node[enc] (mlp) at (2.7,-1.4) {Meteo encoder\\(MLP)};
+\node[proc, minimum height=3.45cm] (mask) at (5.4,-0.1) {Mask cloudy and future patches, then add weather and time encoding};
+\node[proc, minimum height=3.45cm] (tt) at (8.1,-0.1) {Temporal transformer on each 4$\times$4\,px patch over 30 steps};
+\node[dec] (dd) at (10.8,-0.1) {Delta decoder\\(MLP)};
+\node[draw, circle, inner sep=1pt, font=\small] (plus) at (12.45,-0.1) {$+$};
+\node[inp] (last) at (12.45,1.4) {Last cloud-free NDVI};
+\node[inp] (out) at (14.15,-0.1) {NDVI forecast\\(20 steps, 100 days)};
+\draw[arr] (s2) -- (s2 -| pvt.west);
+\draw[arr] (dem) -- (dem -| pvt.west);
+\draw[arr] (met) -- (mlp);
+\draw[arr] (pvt.east) -- (pvt.east -| mask.west);
+\draw[arr] (mlp.east) -- (mlp.east -| mask.west);
+\draw[arr] (mask) -- (tt);
+\draw[arr] (tt) -- (dd);
+\draw[arr] (dd) -- (plus);
+\draw[arr] (last) -- (plus);
+\draw[arr] (plus) -- (out);
+\end{tikzpicture}
+\caption{Workflow of the Contextformer, drawn by us from Figure~2 and Section~3.2 of the paper.}
+\label{fig:workflow}
+\end{figure}
+
+\section{AI techniques used}
+
+\begin{itemize}
+  \item \textbf{Transfer learning.} A Pyramid Vision Transformer (PVT v2 B0) pre-trained on ImageNet
+  and fine-tuned. A frozen version works much worse.
+  \item \textbf{Temporal transformer.} Three layers and eight heads, following the Presto model, with a
+  sinusoidal encoding of the time steps.
+  \item \textbf{Masked token modelling.} Half the training batches hide all future patches, as at test
+  time. The other half hide 70\% of the patches from the third step on.
+  \item \textbf{Masked mean squared error,} trained with AdamW in PyTorch on NVIDIA A40 and A100 GPUs.
+  \item \textbf{Cloud segmentation.} A UNet with a MobileNetV2 encoder trained on CloudSEN12.
+  \item \textbf{FiLM} (feature-wise linear modulation), used to give the weather to the PredRNN and SimVP
+  baselines.
+\end{itemize}
+
+\section{Datasets and evaluation metrics}
+
+\textbf{GreenEarthNet.} The dataset is a collection of \emph{minicubes}. One minicube is one sample of
+128 by 128 pixels at 20\,m. It holds 30 Sentinel-2 images taken five days apart, with 10 in the context
+period and 20 in the target period. It also holds 150 days of daily weather, an elevation map, a cloud
+mask for each image and a land cover map. The images keep four bands, which are blue, green, red and
+near-infrared. The weather comes from E-OBS, a gridded product built from European weather stations.
+Its eight variables include temperature, rainfall, humidity, wind and radiation. The ESA WorldCover map selects the
+vegetated pixels for scoring. The training locations and sizes match EarthNet2021, so older models can
+be compared on the new data. What changes is the cloud mask and the test sets. The new mask reaches an F1 score of 0.90, against
+0.70 for the Sen2Cor mask of EarthNet2021, whose recall was only 0.60.
+
+\textbf{Splits.} Weather is correlated over long distances, so a test sample near a training sample
+in the same year would share almost the same weather. The test sets are
+therefore separated from training in time, in space, or both. The training set has 23,816 minicubes
+from 2017 to 2020, and the validation set has 245 from 2020. The main test set, OOD-t, uses the
+validation locations near the training regions in 2021 and 2022. It asks how well the model predicts
+future years of places it has learned. OOD-s has 800 minicubes from 2017 to 2019 in regions never used
+for training. OOD-st covers those regions in 2021 and 2022.
+
+\textbf{Baselines.} Persistence, the previous year and the climatology use no machine learning. Three per-pixel time series models follow (Kalman filter, LightGBM and Prophet).
+The top three EarthNet2021 models run with their original weights, and the video prediction models
+above complete the list. If space did not matter, the per-pixel models would win. If satellite series
+behaved like video, the video models would.
+
+\textbf{Metrics.} Scores are computed per pixel over the clear-sky target images. A pixel counts only
+if it is vegetated, was never flooded and has enough clear observations. Its NDVI standard deviation
+must also be above 0.1. Each of the four land cover classes gets the same weight in the final score.
+Four metrics are used. $R^2$ is the squared Pearson correlation. RMSE and the absolute bias measure the size of the error. The Nash-Sutcliffe
+efficiency, which the paper describes as a measure of relative variability, is
+\begin{equation}
+  \mathrm{NSE} = 1 - \frac{\mathrm{MSE}(V,\hat{V})}{\mathrm{Var}[V]}.
+\end{equation}
+The paper also defines an \emph{outperformance score}.
+It is the share of minicubes where a model beats the climatology on at least three of the four
+metrics. The margin is 0.01 for RMSE and bias and 0.05 for $R^2$ and NSE.
+
+\section{Reported experimental results}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccccccr@{}}
+\toprule
+Model & $R^2\uparrow$ & RMSE$\downarrow$ & NSE$\uparrow$ & $|$bias$|\downarrow$ & Outperf.$\uparrow$ & RMSE 25\,d$\downarrow$ & Params \\
+\midrule
+Persistence    & 0.00 & 0.23 & $-1.28$ & 0.17 & 21.8\% & 0.09 & 0 \\
+Previous year  & 0.56 & 0.20 & $-0.40$ & 0.14 & 19.3\% & 0.18 & 0 \\
+Climatology    & 0.58 & 0.18 & $-0.34$ & 0.13 & n.a.   & 0.16 & 0 \\
+\midrule
+Prophet (per pixel)        & 0.57 & 0.16 & $-0.05$ & 0.11 & 60.6\% & 0.13 & $O(10)$ \\
+SG-ConvLSTM (EarthNet2021) & 0.53 & 0.19 & $-0.33$ & 0.14 & 45.8\% & 0.11 & 0.7M \\
+\midrule
+ConvLSTM       & 0.58 & 0.16 & $-0.13$ & 0.11 & 53.1\% & 0.11 & 1.0M \\
+Earthformer    & 0.52 & 0.16 & $-0.13$ & 0.10 & 56.5\% & 0.09 & 60.6M \\
+PredRNN        & 0.62 & 0.15 & 0.03 & 0.10 & 64.7\% & 0.10 & 1.4M \\
+SimVP          & 0.60 & 0.15 & 0.03 & 0.09 & 64.1\% & 0.10 & 6.6M \\
+Contextformer  & \textbf{0.62} & \textbf{0.14} & \textbf{0.09} & \textbf{0.09} & \textbf{66.8\%} & \textbf{0.08} & 6.1M \\
+\bottomrule
+\end{tabular}
+\caption{Results on the OOD-t test set (2021 and 2022), selected from Table~2 of the paper. The last
+block was trained on GreenEarthNet by the authors, with means over three seeds (one seed for
+Earthformer). Outperf.\ is the share of minicubes where the model beats the climatology.}
+\label{tab:results}
+\end{table}
+
+On OOD-t the Contextformer is the best model, or tied for best, on every metric
+(Table~\ref{tab:results}). It reaches $R^2 = 0.62$, RMSE 0.14 and NSE 0.09, and its RMSE falls to 0.08 over
+the first 25 days. PredRNN matches its $R^2$ and SimVP its bias. In the example
+forecast of the paper, predictions become less sharp further ahead and tend to oversmooth. Its lead is
+largest on NSE, as the conclusion stresses.
+
+The climatology is the more telling comparison. NDVI follows the seasons, so the usual value for each
+date already gives $R^2 = 0.58$. The models trained in this paper are the first to beat it. The
+Contextformer does so on 66.8\% of the minicubes, against 53.1\% for ConvLSTM. For the three best
+models the differences are highly significant on every metric (Wilcoxon signed-rank test,
+$\alpha = 0.001$). The EarthNet2021 models with their original weights do not beat it consistently,
+with $R^2$ between 0.49 and 0.53. The authors blame that benchmark's focus on image quality and
+its faulty cloud mask. Prophet works per pixel and reaches 60.6\%, with six
+years of history per pixel. The authors read this comparison as a sign that spatial context helps
+but is hard to use, because temporal dynamics dominate.
+
+Three experiments show where the accuracy comes from.
+\begin{itemize}
+  \item \textbf{Weather.} Without it, all four tested models get worse on every metric. ConvLSTM gains the most from the weather.
+  \item \textbf{Space.} After the pixels were shuffled to break their neighbourhoods, a per-pixel
+  LSTM kept its $R^2$ of 0.53 and every spatial model dropped. PredRNN falls from 0.62 to 0.45, and the Contextformer
+  falls least, from 0.62 to 0.55. Spatial interactions therefore carry information.
+  \item \textbf{Components.} A fine-tuned PVT encoder beats the climatology on 62.3\% of minicubes. A
+  plain MLP encoder reaches 58.3\% and a frozen PVT 46.1\%. Starting from the last cloud-free pixel
+  raises the score to 65.1\%, while a learned starting value reaches only 60.6\%. Masking cloudy patches
+  on top gives the final 66.8\%. A 16M-parameter version is not better (67.3\%),
+  which the authors read as a need for an even larger dataset.
+\end{itemize}
+
+
+\section{Limitations}
+
+\begin{itemize}
+  \item \textbf{Human activity.} Accuracy varies strongly between years, and the first half of the growing
+  season is predicted better than the second. The paper links this to harvest, mowing, tree cutting and
+  forest fires, which are hard to predict from the weather.
+  \item \textbf{New regions.} The margin over the climatology shrinks, with $R^2$ 0.54 against 0.50 on
+  OOD-s and 0.58 against 0.56 on OOD-st. More training data might help, according to the paper.
+  \item \textbf{Observed weather.} Contextformer receives the observed weather of the target period. In real
+  use that weather would come from uncertain forecasts. The authors expect this uncertainty to mostly
+  carry through to the forecast, but they leave the test to future work.
+\end{itemize}
+\end{document}
