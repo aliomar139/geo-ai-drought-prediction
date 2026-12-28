@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Study version of our summary, for rehearsing. The report we submit is ../../output/summary/.
+     summary-study.pdf is this page printed to PDF from Chrome. -->
+<title>Study summary: GreenEarthNet and the Contextformer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1b1d21; --ink-2: #4a4f57; --rule: #d9d6cf; --red: #96122b; --tint: #f6f3ee; }
+  @page { size: A4; margin: 16mm 20mm 15mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0 auto; max-width: 170mm; color: var(--ink); background: #fff;
+         font: 10.7pt/1.47 "Source Serif 4", Georgia, serif; }
+  @media screen { body { padding: 32px 20px 80px; max-width: 760px; } }
+  h1, h2, h3, table, .line, .small, figcaption, .tag { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; }
+  h1 { font-size: 21pt; line-height: 1.18; margin: 2mm 0 2.5mm; letter-spacing: -.01em; text-wrap: balance; }
+  h2 { font-size: 14.5pt; line-height: 1.25; margin: 7mm 0 2mm; break-after: avoid; }
+  h3 { font-size: 10.7pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 3mm; text-wrap: pretty; orphans: 3; widows: 3; }
+  .tag { font-size: 9.5pt; font-weight: 600; color: var(--red); }
+  .small { font-size: 9.5pt; color: var(--ink-2); line-height: 1.45; }
+  .line { font-size: 10.7pt; line-height: 1.45; font-weight: 600; color: var(--red); margin-bottom: 3.5mm; break-after: avoid; }
+  .box { background: var(--tint); padding: 4.5mm 5.5mm 1.8mm; margin: 5mm 0 0; border-radius: 1.5mm; break-inside: avoid; }
+  .box h3 { margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; line-height: 1.4; margin: 1.5mm 0 4.5mm; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 1.5mm 3mm 1.5mm 0; border-bottom: .25mm solid var(--rule); }
+  th { font-weight: 600; border-bottom: .4mm solid var(--ink); }
+  td:first-child { font-weight: 600; }
+  .num td:not(:first-child), .num th:not(:first-child) { text-align: right; padding-right: 0; padding-left: 3mm; font-variant-numeric: tabular-nums; }
+  .num .hit td { background: var(--tint); }
+  .two { width: auto; min-width: 118mm; }
+  ol { margin: 0 0 4mm; padding-left: 6mm; }
+  li { margin-bottom: 2.4mm; padding-left: 1.5mm; break-inside: avoid; }
+  li::marker { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-weight: 600; color: var(--red); }
+  li b { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-weight: 600; }
+  figure { margin: 2mm 0 5mm; break-inside: avoid; }
+  figure img { width: 100%; max-height: 44mm; object-fit: contain; object-position: left; display: block; }
+  figcaption { font-size: 9.5pt; color: var(--ink-2); margin-top: 1.5mm; }
+  .eq { text-align: center; margin: 3.5mm 0 4.5mm; }
+  .eq math { font-size: 14.5pt; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Study version, for rehearsing</div>
+  <h1>How green will this field be? Our summary of the GreenEarthNet and Contextformer paper</h1>
+  <p class="small">Benson et al., "Multi-modal learning for geospatial vegetation forecasting", CVPR 2024. The report we submit is the one in output/summary.</p>
+</header>
+
+<div class="box">
+  <h3>The whole paper in four sentences</h3>
+  <p>The paper asks how green a piece of land will be over the next 100 days, given what it looked like over the last 50 and what the weather will do. The authors built a dataset for that question, GreenEarthNet, and a model called the Contextformer. On years it never trained on, the model reaches an R² of 0.62, where repeating the normal year gets 0.58, and it beats that normal year on 66.8% of the test squares. It was given the weather that really happened, so the paper leaves open how well it does with a weather forecast.</p>
+</div>
+
+<h2>1. The agricultural problem</h2>
+<p class="line">People need to know how one particular field will react to the coming weather, and earlier models couldn't tell them.</p>
+
+<p>Farmers want to know how their land will react if the next weeks turn out dry. Aid organisations ask the same about the pastures that herding communities live from, because a drought they see coming leaves time to act before a famine. A weather forecast can't answer either of them, since the same weather does different things to different land. Two neighbouring fields can move in almost opposite directions if one grows winter wheat and the other maize. The ground matters too: plants on a north-facing slope near a river react to drought differently from plants on a rocky, south-facing one.</p>
+
+<p>The paper turns this into a task that can be measured. Given recent satellite images of a place and the weather, how green will each 20 m pixel be over the next 100 days? Greenness means NDVI, the Normalized Difference Vegetation Index. Healthy leaves absorb red light and reflect near-infrared, so NDVI compares the two and scores high where plants are doing well.</p>
+
+<p>To answer it, a model has to use the past weeks, which the paper calls ecological memory, and the land around each pixel, which it calls spatial interactions. On top of that comes the weather. Earlier deep learning models came in two kinds, and each left a gap.</p>
+
+<table>
+  <tr><th></th><th>Global models</th><th>Field-scale models</th></tr>
+  <tr><td>Satellites</td><td>AVHRR and MODIS</td><td>Sentinel-2 and Landsat</td></tr>
+  <tr><td>What works</td><td>Long records of the whole planet</td><td>Single fields are visible</td></tr>
+  <tr><td>What goes wrong</td><td>One pixel mixes many fields, so their differences disappear</td><td>Trained to make realistic images, and a realistic image can still get the plants wrong</td></tr>
+</table>
+
+<p>EarthNet2021, the largest dataset of the second kind, had problems of its own. Its cloud mask missed many clouds, and a missed cloud looks like vegetation that suddenly disappeared. Its scores were hard to interpret. It also had no climatology to compare with, which is the normal year: the average NDVI of a pixel at that time of the year. Plants follow the seasons so closely that this average is already a decent forecast, and a model has to beat it to be useful.</p>
+
+<p>The paper answers with a dataset (GreenEarthNet), a model (the Contextformer) and a comparison with many other models.</p>
+
+<h2>2. The method</h2>
+<p class="line">Input: 50 days of images and 150 days of weather. Output: 100 days of greenness.</p>
+
+<p>For a square of land 2.56 km wide, the model receives the last ten Sentinel-2 images, one every five days, together with an elevation map and daily weather. The images stop at today. The weather runs on, covering the past 50 days and the next 100. What comes out is 20 NDVI maps, one for every five days ahead.</p>
+
+<div class="eq">
+  <math>
+    <msub><mover accent="true"><mi>V</mi><mo>^</mo></mover><mrow><mi>T</mi><mo>+</mo><mn>1</mn><mo>:</mo><mi>T</mi><mo>+</mo><mi>K</mi></mrow></msub>
+    <mo>=</mo><mi>f</mi><mo>(</mo>
+    <msub><mi>X</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi></mrow></msub><mo>,</mo>
+    <msub><mi>C</mi><mrow><mn>1</mn><mo>:</mo><mi>T</mi><mo>+</mo><mi>K</mi></mrow></msub><mo>,</mo>
+    <mi>E</mi><mo>;</mo><mi>θ</mi><mo>)</mo>
+  </math>
+</div>
+
+<p>Read it as a sentence: the predicted greenness is a function of the images X, the weather C and the elevation E. T is the 10 past steps, K the 20 future steps, and θ what the model learns. X stops at T but C runs on to T + K, because the model is told the coming weather.</p>
+
+<p>Giving it the future weather can sound like cheating, but the question is how plants respond if the weather does this or that. The authors used the weather that was really observed, because it has the least error and they first wanted to learn how weather affects vegetation.</p>
+
+<p>Training needs no human labels. Every sample contains all 150 days, so the 20 later images are the answers, which is what "self-supervised" means. The model learns by minimising the mean squared error between predicted and real NDVI. Only clear pixels of cropland, grassland, forest or shrubland count; cloud, shadow and snow are left out.</p>
+
+<h2>3. Architecture and workflow</h2>
+<p class="line">First look across space, then along time, then predict only the change.</p>
+
+<figure>
+  <img src="../../slides/assets/img/workflow-ours.png" alt="Workflow of the Contextformer. Past images and an elevation map go to a vision encoder, daily weather goes to a weather encoder. Cloudy and future patches are masked, then weather and time are added. A temporal transformer follows each patch over 30 steps, and a delta decoder predicts the change that is added to the last cloud-free NDVI.">
+  <figcaption>The workflow, drawn by us from Figure 2 and section 3.2 of the paper. "Meteo encoder" is the weather encoder.</figcaption>
+</figure>
+
+<p>The Contextformer is small, with 6.1 million parameters against Earthformer's 60.6 million. The easiest way in is to follow one patch of land, 4 by 4 pixels or 80 by 80 m.</p>
+
+<ol>
+  <li><b>Read the image.</b> The vision encoder, a Pyramid Vision Transformer (PVT), takes each image with the elevation map and describes every patch with 256 numbers. Its attention covers the whole image, so the numbers also describe the surroundings.</li>
+  <li><b>Read the weather.</b> A small network (an MLP, or multi-layer perceptron) turns the weather of each five-day step into 256 numbers as well. The weather data is coarse, so all patches share the same weather.</li>
+  <li><b>Hide what the model may not see.</b> Future images are replaced by a learned placeholder, the mask token, and so is any patch with even one cloudy pixel. The date and the weather are then added, so a hidden patch still knows which day it is and what the weather was.</li>
+  <li><b>Look along time.</b> A temporal transformer lets the 30 dates of this one patch learn from each other. Patches don't exchange anything here, because step 1 has already described the surroundings.</li>
+  <li><b>Predict the change.</b> The model starts from <math><msub><mover accent="true"><mi>V</mi><mo>^</mo></mover><mn>0</mn></msub></math>, the last cloud-free NDVI of each pixel, and predicts how far each future step moves away from it: <math><msub><mover accent="true"><mi>V</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mover accent="true"><mi>V</mi><mo>^</mo></mover><mn>0</mn></msub><mo>+</mo><msub><mi>δ</mi><mi>i</mi></msub></math>.</li>
+</ol>
+
+<table>
+  <tr><th style="width:44mm">Why it is built this way</th><th></th></tr>
+  <tr><td>Space first, then time</td><td>Field borders stay where they are, unlike objects in a video. The surroundings matter but don't change, so handling them separately is more efficient.</td></tr>
+  <tr><td>Patches of 4 by 4 pixels</td><td>Sentinel-2 images shift by a fraction of a pixel between dates, and a small patch absorbs that. The authors also report 16 times less training memory.</td></tr>
+  <tr><td>One fixed starting value</td><td>An earlier model, SGED-ConvLSTM, predicted the change from each step to the next. Over 20 steps those changes add up, which makes training harder. A fixed start also builds in the idea that plants mostly stay as they were.</td></tr>
+</table>
+
+<h2>4. AI techniques</h2>
+<p class="line">The building blocks come from earlier work, and the paper puts them together for vegetation.</p>
+
+<table>
+  <tr><th style="width:39mm">Technique</th><th style="width:50mm">What it does</th><th>Where it is used</th></tr>
+  <tr><td>Transfer learning</td><td>Starts from weights learned on another task</td><td>The vision encoder (PVT v2 B0) comes pre-trained on ImageNet photos</td></tr>
+  <tr><td>Temporal transformer</td><td>Lets every date look at every other date</td><td>3 layers with 8 attention heads, built like the Presto model</td></tr>
+  <tr><td>Masked token modelling</td><td>Hides part of the input so the model learns to fill it in</td><td>Half the time all future images are hidden, as in the test. Otherwise 70% of the patches are, from the third step on</td></tr>
+  <tr><td>Cloud segmentation</td><td>Marks the cloudy pixels</td><td>A UNet with a MobileNetV2 encoder, trained on the CloudSEN12 dataset</td></tr>
+  <tr><td>FiLM (feature-wise linear modulation)</td><td>Lets the weather rescale and shift a network's features</td><td>How two competing models, PredRNN and SimVP, receive the weather</td></tr>
+</table>
+
+<p>Everything runs in PyTorch and was trained with the AdamW optimiser on Nvidia A40 and A100 GPUs.</p>
+
+<h2>5. Data and metrics</h2>
+<p class="line">One sample is one square of land over 150 days, and the tests use new years or new regions.</p>
+
+<p>Each sample is called a minicube. It covers 128 by 128 pixels of 20 m and holds 30 images in four bands (blue, green, red and near-infrared); the first 10 are input and the last 20 are the answers. The weather has eight variables, among them rain, temperature, humidity, wind and radiation, and comes from E-OBS, which interpolates between European weather stations. An elevation map, cloud masks and a land cover map complete it; the land cover only decides which pixels count.</p>
+
+<p>The cloud mask is new. Masks are compared with F1, which combines how many bad pixels a mask finds with how often it is right, and 1 is perfect. The Sen2Cor mask of EarthNet2021 scores 0.70, mainly because it finds only 60% of the bad pixels. The new one scores 0.90.</p>
+
+<table>
+  <tr><th>Set</th><th>Places</th><th>Years</th><th>What it tests</th></tr>
+  <tr><td>Training</td><td>23,816 minicubes</td><td>2017 to 2020</td><td>Used for training</td></tr>
+  <tr><td>Validation</td><td>245, close to the training places</td><td>2020</td><td>When to stop training</td></tr>
+  <tr><td>OOD-t (main test)</td><td>Same as validation</td><td>2021 to 2022</td><td>A new year</td></tr>
+  <tr><td>OOD-s</td><td>800, outside the training regions</td><td>2017 to 2019</td><td>A new region</td></tr>
+  <tr><td>OOD-st</td><td>Same as OOD-s</td><td>2021 to 2022</td><td>Both at once</td></tr>
+</table>
+
+<p>OOD means out of distribution: data unlike the training data. The tests are kept apart because weather is similar over long distances. A test square near a training square, in the same year, would have had almost the same weather, and the test would be too easy.</p>
+
+<p>The Contextformer competes with four groups of models. ConvLSTM and Earthformer are in two of them, once with their published weights and once trained by the authors on the new data. SG-ConvLSTM and SGED-ConvLSTM are the same model.</p>
+
+<table>
+  <tr><th style="width:52mm">Group</th><th>Models</th></tr>
+  <tr><td>No machine learning</td><td>Persistence (last clear value), previous year, climatology</td></tr>
+  <tr><td>One pixel at a time</td><td>Kalman filter, LightGBM, Prophet</td></tr>
+  <tr><td>EarthNet2021, as published</td><td>ConvLSTM, SG-ConvLSTM, Earthformer</td></tr>
+  <tr><td>Trained in this study</td><td>ConvLSTM, Earthformer, PredRNN, SimVP</td></tr>
+</table>
+
+<table>
+  <tr><th style="width:56mm">Metric</th><th>What it tells you</th><th style="width:16mm">Perfect</th></tr>
+  <tr><td>R²</td><td>Whether the predicted ups and downs follow the real ones</td><td>1</td></tr>
+  <tr><td>RMSE (root mean square error)</td><td>The typical size of the error, in NDVI units</td><td>0</td></tr>
+  <tr><td>NSE (Nash-Sutcliffe efficiency)</td><td>The error compared with always guessing the pixel's average: 0 is no better than that guess, below 0 is worse</td><td>1</td></tr>
+  <tr><td>|bias|</td><td>How far off the average level is</td><td>0</td></tr>
+  <tr><td>Outperformance score</td><td>On how many minicubes the model beats the climatology</td><td>100%</td></tr>
+</table>
+
+<p>To beat the climatology on a minicube, a model must be better on at least three of the first four metrics, by 0.01 for RMSE and bias and by 0.05 for R² and NSE. Only vegetated pixels count, and only if they were never flooded, were clearly seen often enough and changed noticeably. Each land cover type gets equal weight.</p>
+
+<h2>6. Results</h2>
+<p class="line">The Contextformer is best or tied for best on every metric, and it beats the normal year on two squares out of three.</p>
+
+<table class="num">
+  <tr><th>Model, main test (OOD-t)</th><th>R²</th><th>RMSE</th><th>NSE</th><th>Beats the normal year</th></tr>
+  <tr><td>Persistence</td><td>0.00</td><td>0.23</td><td>-1.28</td><td>21.8%</td></tr>
+  <tr class="hit"><td>Climatology (normal year)</td><td>0.58</td><td>0.18</td><td>-0.34</td><td>n.a.</td></tr>
+  <tr><td>Prophet</td><td>0.57</td><td>0.16</td><td>-0.05</td><td>60.6%</td></tr>
+  <tr><td>SG-ConvLSTM, as published</td><td>0.53</td><td>0.19</td><td>-0.33</td><td>45.8%</td></tr>
+  <tr><td>ConvLSTM, trained in this study</td><td>0.58</td><td>0.16</td><td>-0.13</td><td>53.1%</td></tr>
+  <tr><td>SimVP</td><td>0.60</td><td>0.15</td><td>0.03</td><td>64.1%</td></tr>
+  <tr><td>PredRNN</td><td>0.62</td><td>0.15</td><td>0.03</td><td>64.7%</td></tr>
+  <tr class="hit"><td>Contextformer</td><td>0.62</td><td>0.14</td><td>0.09</td><td>66.8%</td></tr>
+</table>
+
+<p>The number to beat is the climatology. Repeating the normal year already gives an R² of 0.58, and the Contextformer raises that to 0.62, which is a modest gain. The size of the error improves more clearly: RMSE falls from 0.18 to 0.14, while NSE rises from -0.34 to 0.09, so the forecast goes from worse than guessing the pixel's average to slightly better.</p>
+
+<p>PredRNN and SimVP come close, and each ties with the Contextformer on one metric: PredRNN on R², SimVP on bias. Its clearest lead over them is NSE, 0.09 against 0.03. For all three, the difference from the climatology is highly significant on every metric (Wilcoxon signed-rank test, α = 0.001).</p>
+
+<p>Forecasts are most accurate early on. Over the first 25 days the RMSE is only 0.08. Further ahead, the predicted maps get smoother and lose detail.</p>
+
+<h3>Two results to explain with care</h3>
+
+<p>The paper says the deep models trained in this study are the first to beat the climatology. Yet Prophet, which looks at one pixel at a time, also beats it on 60.6% of the minicubes. If someone points this out: Prophet uses six years of history for every pixel and takes about three hours per minicube, while the deep models see 50 days and need seconds.</p>
+
+<p>The EarthNet2021 models, run as published, beat the climatology on fewer than half of the minicubes (43.9% to 47.2%). The authors think this is likely because those models were trained for realistic images, with a faulty cloud mask.</p>
+
+<h3>Where the accuracy comes from</h3>
+
+<p>Weather helps every model that was tested. The authors trained four of them with and without it, and all four got worse without it on every metric. ConvLSTM lost the most, possibly because it sees only a small area around each pixel.</p>
+
+<p>The neighbours matter too. To check this, the authors shuffled the pixels so that each one lost its surroundings. A model that sees only one pixel, the 1x1 LSTM, stayed at an R² of 0.53. Every model that looks around got worse: PredRNN fell from 0.62 to 0.45 and the Contextformer from 0.62 to 0.55.</p>
+
+<table class="num two">
+  <tr><th>What each part of the model adds</th><th>Beats the normal year</th></tr>
+  <tr><td>Vision encoder kept frozen</td><td>46.1%</td></tr>
+  <tr><td>Vision encoder trained further</td><td>62.3%</td></tr>
+  <tr><td>+ start from the last clear NDVI</td><td>65.1%</td></tr>
+  <tr class="hit"><td>+ hide cloudy patches = Contextformer</td><td>66.8%</td></tr>
+</table>
+
+<p>A larger version with 16 million parameters reaches 67.3%, half a point more, but its R² drops to 0.61. The authors call the extra size not helpful and see a need for more data.</p>
+
+<h2>7. Limitations</h2>
+<p class="line">It struggles with what people do to fields, loses part of its lead in new regions, and was only tested with weather that really happened.</p>
+
+<p>The weather can't tell the model what people will do. Harvest, mowing, cutting and fires are hard to predict from weather data, and the authors see them as the likely reason why the second half of the season is predicted worse than the first. Skill also differs between 2021 and 2022, which the paper reports without explaining.</p>
+
+<p>In new regions, the lead over the climatology shrinks. On OOD-s both have an RMSE of 0.15, although the Contextformer still has the better R² (0.54 against 0.50). On OOD-st its lead in R² is down to 0.02. More training data might help, the authors suggest.</p>
+
+<p>The model received the weather that really happened. In real use it would get a forecast, which can be wrong. The authors expect that error to mostly carry through to the NDVI forecast, and they leave the test for future work.</p>
+
+<div class="box">
+  <h3>Five numbers to remember</h3>
+  <table>
+    <tr><td style="width:42mm">50 and 100 days</td><td>Images in, greenness out</td></tr>
+    <tr><td>23,816</td><td>Training minicubes, each 2.56 km wide with 20 m pixels</td></tr>
+    <tr><td>0.62 against 0.58</td><td>R² of the Contextformer and of the normal year</td></tr>
+    <tr><td>0.14 against 0.18</td><td>RMSE of the same two</td></tr>
+    <tr><td>66.8%</td><td>Minicubes where it beats the normal year</td></tr>
+  </table>
+</div>
+
+</body>
+</html>
