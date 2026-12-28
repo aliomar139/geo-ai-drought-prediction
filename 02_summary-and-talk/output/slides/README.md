@@ -13,10 +13,11 @@ vegetation forecasting*, built on the LU Teaching Slides design system (`assets/
 | `handout-with-notes.pdf` | Each slide with its speaker notes under it |
 | `assets/img/` | Figures 1 to 5 and Table 2, cropped from the arXiv PDF of the paper, plus our workflow diagram (`workflow-ours.png`) and the forecast equation (`equation.png`), both rendered from the LaTeX of our summary report |
 
-Slides 1 to 10 are the talk, planned at 4 minutes 40 seconds. They follow the seven sections of
+Slides 1 to 10 are the talk, planned at 4 minutes 50 seconds. They follow the seven sections of
 our summary report ([../summary/](../summary/)) in the same order, and each slide's label names its
 section. That also covers the six points the course guidelines ask the talk to cover: motivation,
-method, workflow, setup and data, findings, limitations.
+method, workflow, setup and data, findings, limitations. The limitations slide also links the paper
+to our assigned topic, crop water stress, in the framing of [../../our-idea.md](../../our-idea.md).
 Slides 11 to 16 are backup for questions: Figure 2 of the paper, Figure 3, Tables 4 and 5 with
 Figure 5, and the full Table 2.
 Every number on the slides comes from the paper.

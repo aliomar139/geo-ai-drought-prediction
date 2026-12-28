@@ -206,15 +206,19 @@
 </section>
 
 <!-- 09 LIMITATIONS -->
-<section class="slide" data-label="Limitations" data-section="Limitations" data-minutes="0.45">
-  <div class="lu-eyebrow">7 · Limitations</div>
-  <h2 class="lu-h1" style="max-width:34ch">What the approach cannot do yet</h2>
+<section class="slide" data-label="Limitations and our topic" data-section="Limitations" data-minutes="0.65">
+  <div class="lu-eyebrow">7 · Limitations · link to our topic</div>
+  <h2 class="lu-h1" style="max-width:none">What it cannot do yet, and what it means for us</h2>
   <ul class="lu-list" style="margin-top:var(--lu-s4);max-width:66ch">
     <li><b>Human activity.</b> Accuracy varies between years, and the second half of the season is harder: harvest, mowing, cutting and fires do not follow the weather.</li>
     <li><b>New regions.</b> The margin over the normal year shrinks: R<sup>2</sup> 0.54 against 0.50 on OOD-s, 0.58 against 0.56 on OOD-st.</li>
     <li><b>Observed weather.</b> The model is given the weather that really happened. Real use needs uncertain forecasts, which the paper leaves for future work.</li>
   </ul>
-  <template data-notes><p>Thirty seconds. All three points come from the paper, section 4.5 and Table 5. The weather point is the one to stress. The authors expect forecast uncertainty to mostly carry through, but they did not test it.</p><p>Possible question: does NDVI measure water stress? Not directly. A field can lose greenness through harvest or mowing, and the inputs have no thermal band or soil moisture. A drop in forecast NDVI is an indirect sign of water stress.</p><p>Possible question: could it work in Lebanon? The minicube tool works anywhere, but the E-OBS weather covers Europe only, so another weather source would be needed and the model retrained or fine-tuned.</p><p>Also in the paper: forecasts get smoother further ahead (Figure 3, in the backup).</p></template>
+  <div class="lu-callout lu-callout--concept" style="margin-top:var(--lu-s5)">
+    <span class="lu-callout__label">Our topic: crop water stress (AgriStress)</span>
+    <p class="lu-sub">Our idea was to warn that crops are heading for water stress before the field turns brown. This paper gives the forecasting engine: field-scale greenness, 100 days ahead, driven by the weather. The warning itself still has to be built: compare the forecast with the normal year, feed it forecast weather, and add signals that react earlier, such as soil moisture or leaf temperature.</p>
+  </div>
+  <template data-notes><p>Forty seconds. All three limits come from the paper, section 4.5 and Table 5. The weather point is the one to stress. The authors expect forecast uncertainty to mostly carry through, but they did not test it.</p><p>Possible question: does NDVI measure water stress? Not directly. A field can lose greenness through harvest or mowing, and the inputs have no thermal band or soil moisture. A drop in forecast NDVI is an indirect sign of water stress.</p><p>Possible question: could it work in Lebanon? The minicube tool works anywhere, but the E-OBS weather covers Europe only, so another weather source would be needed and the model retrained or fine-tuned.</p><p>Also in the paper: forecasts get smoother further ahead (Figure 3, in the backup).</p><p>The box links the paper to our assigned topic. Say it as a step towards a drought warning, not a drought warning: the paper forecasts greenness and never flags stress. NDVI drops late, after the soil has dried and the leaves have heated up, so a forecast of NDVI driven by the weather can show the drop before it happens.</p><p>Possible question: why a greenness paper for a water-stress topic? Stress ends up as lost greenness, and the model forecasts that loss from the weather that causes it. Its code, weights and data are public, so we could check it.</p><p>Possible question: could a farmer use it tomorrow? No. It needs forecast weather, a tested alarm rule and data for the farmer's region. Irrigated fields stay green without rain, and in the Bekaa dry summers are normal, so a warning has to mean drier than usual for that place.</p></template>
 </section>
 
 <!-- 09 THANK YOU -->
