@@ -268,8 +268,8 @@ Three experiments show where the accuracy comes from.
 \begin{itemize}
   \item \textbf{Weather.} Without it, all four tested models get worse on every metric. ConvLSTM gains the most from the weather.
   \item \textbf{Space.} After the pixels were shuffled to break their neighbourhoods, a per-pixel
-  LSTM kept its $R^2$ of 0.53 and every spatial model dropped. PredRNN falls from 0.62 to 0.45, and the Contextformer
-  falls least, from 0.62 to 0.55. Spatial interactions therefore carry information.
+  LSTM kept its $R^2$ of 0.53 and every spatial model dropped. PredRNN falls from 0.62 to 0.45. Among the models with
+  temporal memory, the Contextformer falls least, from 0.62 to 0.55. Spatial interactions therefore carry information.
   \item \textbf{Components.} A fine-tuned PVT encoder beats the climatology on 62.3\% of minicubes. A
   plain MLP encoder reaches 58.3\% and a frozen PVT 46.1\%. Starting from the last cloud-free pixel
   raises the score to 65.1\%, while a learned starting value reaches only 60.6\%. Masking cloudy patches
@@ -284,8 +284,8 @@ Three experiments show where the accuracy comes from.
   \item \textbf{Human activity.} Accuracy varies strongly between years, and the first half of the growing
   season is predicted better than the second. The paper links this to harvest, mowing, tree cutting and
   forest fires, which are hard to predict from the weather.
-  \item \textbf{New regions.} The margin over the climatology shrinks, with $R^2$ 0.54 against 0.50 on
-  OOD-s and 0.58 against 0.56 on OOD-st. More training data might help, according to the paper.
+  \item \textbf{New regions.} The margin over the climatology shrinks. On OOD-s both have an RMSE of 0.15,
+  and on OOD-st $R^2$ is 0.58 against 0.56. More training data might help, according to the paper.
   \item \textbf{Observed weather.} Contextformer receives the observed weather of the target period. In real
   use that weather would come from uncertain forecasts. The authors expect this uncertainty to mostly
   carry through to the forecast, but they leave the test to future work.

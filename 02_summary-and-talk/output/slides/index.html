@@ -179,7 +179,7 @@
         <tr><td>Persistence</td><td>0.00</td><td>0.23</td><td>-1.28</td><td>21.8%</td></tr>
         <tr><td>Climatology</td><td>0.58</td><td>0.18</td><td>-0.34</td><td>n.a.</td></tr>
         <tr><td>Prophet, best per-pixel model</td><td>0.57</td><td>0.16</td><td>-0.05</td><td>60.6%</td></tr>
-        <tr><td>SG-ConvLSTM, best of EarthNet2021</td><td>0.53</td><td>0.19</td><td>-0.33</td><td>45.8%</td></tr>
+        <tr><td>SG-ConvLSTM, from EarthNet2021</td><td>0.53</td><td>0.19</td><td>-0.33</td><td>45.8%</td></tr>
         <tr><td>PredRNN, video model</td><td>0.62</td><td>0.15</td><td>0.03</td><td>64.7%</td></tr>
         <tr><td>SimVP, video model</td><td>0.60</td><td>0.15</td><td>0.03</td><td>64.1%</td></tr>
         <tr><td><b>Contextformer</b></td><td><b>0.62</b></td><td><b>0.14</b></td><td><b>0.09</b></td><td><b>66.8%</b></td></tr>
@@ -221,7 +221,7 @@
   <h2 class="lu-h1" style="max-width:none">What it cannot do yet, and what it means for us</h2>
   <ul class="lu-list" style="margin-top:var(--lu-s4);max-width:66ch">
     <li><b>Human activity.</b> Accuracy varies between years, and the second half of the season is harder: harvest, mowing, cutting and fires do not follow the weather.</li>
-    <li><b>New regions.</b> The margin over the normal year shrinks: R<sup>2</sup> 0.54 against 0.50 on OOD-s, 0.58 against 0.56 on OOD-st.</li>
+    <li><b>New regions.</b> The margin over the normal year shrinks. On OOD-s both have an RMSE of 0.15, and on OOD-st R<sup>2</sup> is 0.58 against 0.56.</li>
     <li><b>Observed weather.</b> The model is given the weather that really happened. Real use needs uncertain forecasts, which the paper leaves for future work.</li>
   </ul>
   <div class="lu-callout lu-callout--concept" style="margin-top:var(--lu-s5)">
