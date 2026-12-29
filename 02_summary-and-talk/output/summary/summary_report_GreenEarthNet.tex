@@ -41,8 +41,7 @@
 \section{The agricultural problem}
 
 Farmers want to know how their land will react if the next weeks turn out dry. Aid organisations ask
-the same about the pastures that herding communities live from, because a drought they see coming
-leaves time to act before a famine. A weather forecast can't answer either of them, since the same
+the same about the pastures that herding communities live from. A weather forecast can't answer either of them, since the same
 weather does different things to different land. Two neighbouring fields can move in almost opposite
 directions if one grows winter wheat and the other maize. The ground matters too: plants on a
 north-facing slope near a river react to drought differently from plants on a rocky, south-facing one.
@@ -73,7 +72,7 @@ it with a wide range of other models.
 \section{The proposed AI methodology}
 
 For a square of land 2.56\,km wide, the model receives the last ten Sentinel-2 images, one every five
-days, together with an elevation map and daily weather. The images stop at today. The weather runs on. It covers the past 50 days and the next 100. What comes out is 20 NDVI maps, one for every five
+days, together with an elevation map and daily weather. The weather covers the past 50 days and the next 100. What comes out is 20 NDVI maps, one for every five
 days ahead:
 \begin{equation}
   \hat{V}_{T+1:T+K} = f\left(X_{1:T},\, C_{1:T+K},\, E;\ \theta\right).
@@ -150,7 +149,7 @@ were, which the paper calls a strong prior on persistence.
 \draw[arr] (last) -- (plus);
 \draw[arr] (plus) -- (out);
 \end{tikzpicture}
-\caption{Workflow of the Contextformer, drawn by us from Figure~2 and Section~3.2 of the paper.}
+\caption{Workflow of the Contextformer, adapted from Figure~2 and Section~3.2 of the paper.}
 \label{fig:workflow}
 \end{figure}
 
