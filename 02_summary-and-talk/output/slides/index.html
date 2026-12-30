@@ -62,14 +62,14 @@
   <h2 class="lu-h1" style="max-width:40ch">How will this field react to the weather to come?</h2>
   <div class="lu-split lu-split--wide-right" style="margin-top:var(--lu-s3)">
     <ul class="lu-list">
-      <li><b>NDVI</b> is a greenness index from red and near-infrared light. Healthy plants score high.</li>
-      <li>Farmers and aid agencies ask how fields and pastures will react to a dry spell.</li>
+      <li>Farmers and aid organisations need to know how crops and pastures will respond to the coming weather, especially in a drought.</li>
       <li>The same weather hits fields differently: wheat or maize, north or south slope.</li>
+      <li><b>NDVI</b> is a greenness index from red and near-infrared light. Healthy plants score high.</li>
       <li>A model must handle three things: the past weeks, the neighbouring land and the weather.</li>
     </ul>
     <figure class="lu-figure" style="align-items:center;"><img src="assets/img/fig1-overview.png" alt="Figure 1 of the paper. A box of inputs (past satellite images, a block of weather series, an elevation map) points to a green box named Contextformer, which points to a box of future vegetation maps. On the right, a dark map of Europe with red training locations, yellow OOD-t test locations and teal OOD-st test locations." style="display:block;width:auto;height:auto;max-width:100%;max-height:400px;border-radius:var(--lu-r3)"><figcaption>Figure 1 of the paper. The map shows where the data comes from.</figcaption></figure>
   </div>
-  <template data-notes><p>Thirty-five seconds. Start with the question in the title, then go down the list. Point at the Inputs box of Figure 1: past satellite images, weather and elevation. The model does not rely on the weather alone.</p><p>The third point is the paper's own example: neighbouring fields of winter wheat and maize can move in opposite directions under the same weather, and a north-facing slope by a river copes with drought better than a rocky south-facing one.</p><p>The three things in the last point are what the paper calls ecological memory, spatial interactions and weather variations.</p></template>
+  <template data-notes><p>Thirty-five seconds. Go down the list in order: who needs the forecast, why the weather alone is not enough, how greenness is measured, and what a model needs. Point at the Inputs box of Figure 1 on the last point: past satellite images, weather and elevation. The model does not rely on the weather alone.</p><p>The second point is the paper's own example: neighbouring fields of winter wheat and maize can move in opposite directions under the same weather, and a north-facing slope by a river copes with drought better than a rocky south-facing one.</p><p>The three things in the last point are what the paper calls ecological memory, spatial interactions and weather variations.</p></template>
 </section>
 
 <!-- 03 EARLIER WORK AND CONTRIBUTIONS -->
